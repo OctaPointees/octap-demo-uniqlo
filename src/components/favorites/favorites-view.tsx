@@ -11,7 +11,7 @@ import { formatVnd } from "@/lib/money";
 export function FavoritesView() {
   const { items } = useFavorites();
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 pt-8 sm:px-5">
+    <div className="w-full px-4 pt-8 sm:px-8">
       <h1 className="font-heading text-[40px] leading-none font-bold uppercase">Danh sách yêu thích</h1>
       {items.length === 0 ? (
         <div className="mt-8 flex flex-col items-start gap-5 border-t pt-8">
@@ -21,7 +21,7 @@ export function FavoritesView() {
           </Link>
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 lg:grid-cols-4 2xl:grid-cols-5">
           {items.map((item) => (
             <Link key={item.productId} href={`/products/${item.slug}`} className="group flex flex-col gap-2">
               <div className="relative aspect-[3/4] overflow-hidden bg-muted">

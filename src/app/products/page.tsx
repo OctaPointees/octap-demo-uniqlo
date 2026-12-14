@@ -34,7 +34,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
   const categories = [...new Set(all.map((p) => p.category))];
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 pt-5 sm:px-5">
+    <div className="w-full px-4 pt-5 sm:px-8">
       <nav aria-label="Breadcrumb" className="font-heading text-[13px] text-muted-foreground">
         <Link href="/" className="hover:underline">
           Trang chủ Thread &amp; Co.
@@ -62,7 +62,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
       <CatalogControls key={JSON.stringify(filters)} filters={filters} categories={categories} />
 
       {products.length > 0 ? (
-        <div className="mt-6 grid grid-cols-2 border-t border-l lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 border-t border-l lg:grid-cols-4 2xl:grid-cols-5">
           {products.map((product) => (
             <div key={product.id} className="border-r border-b p-2 sm:p-3">
               <ProductCard product={product} />

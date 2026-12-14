@@ -2,12 +2,23 @@
 
 import { Pause, Play } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /** The home page's full-width video, with the season's headline and the two ways in. */
 export function HeroVideo() {
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(true);
+
+  // Some browsers hold autoplay until the page settles (or in power-saving mode): start it once mounted.
+  useEffect(() => {
+    const el = video.current;
+    if (!el) return;
+    el.muted = true;
+    el.play().then(
+      () => setPlaying(true),
+      () => setPlaying(false),
+    );
+  }, []);
 
   function toggle() {
     const el = video.current;
@@ -20,7 +31,7 @@ export function HeroVideo() {
   }
 
   return (
-    <section aria-label="Bộ sưu tập mùa lễ hội" className="relative h-[72svh] min-h-[420px] w-full overflow-hidden bg-[#e9eef5] sm:h-auto sm:aspect-[16/7]">
+    <section aria-label="Bộ sưu tập mùa lễ hội" className="relative h-[calc(100svh-97px)] min-h-[480px] w-full overflow-hidden bg-[#e9eef5]">
       {/* LOCAL ONLY: media copied from ../clone into public/local-clone (git-ignored) */}
       <video
         ref={video}
@@ -29,13 +40,14 @@ export function HeroVideo() {
         muted
         loop
         playsInline
+        preload="auto"
         poster="/local-clone/home/hero-poster.jpg"
         aria-hidden
       >
         <source src="/local-clone/home/hero.mp4" type="video/mp4" />
       </video>
       <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/5 to-transparent" aria-hidden />
-      <div className="absolute inset-x-0 bottom-0 mx-auto flex w-full max-w-[1440px] flex-col items-start gap-4 px-5 pb-10 text-white sm:px-10 sm:pb-14">
+      <div className="absolute inset-x-0 bottom-0 flex w-full flex-col items-start gap-4 px-5 pb-12 text-white sm:px-12 sm:pb-16">
         <span className="bg-primary px-2.5 py-1 font-heading text-xs font-bold tracking-[0.12em] uppercase">Mùa lễ hội 2026</span>
         <h1 className="max-w-3xl font-heading text-5xl leading-[0.95] font-bold uppercase sm:text-7xl">
           Quà tặng cho mọi người

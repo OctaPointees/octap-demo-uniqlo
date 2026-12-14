@@ -36,7 +36,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
   })}`;
 
   return (
-    <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 pt-5 sm:px-5">
+    <div className="flex w-full flex-col gap-6 px-4 pt-5 sm:px-8">
       <nav aria-label="Breadcrumb" className="font-heading text-[13px] text-muted-foreground">
         <Link href="/" className="hover:underline">
           Trang chủ Thread &amp; Co.

@@ -51,7 +51,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 bg-background">
       <div className="border-b">
-        <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-3 px-3 sm:gap-6 sm:px-5">
+        <div className="flex h-14 w-full items-center gap-3 px-3 sm:gap-6 sm:px-8">
           <StoreLogo />
           <nav aria-label="Danh mục" className="flex h-full items-stretch gap-3 font-heading whitespace-nowrap sm:gap-5 text-[15px] font-bold tracking-[0.06em] uppercase">
             {MENU.map((item) => {

@@ -77,13 +77,13 @@ export default async function HomePage() {
     <div className="flex flex-col">
       <HeroVideo />
 
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-16 px-4 pt-12 sm:px-5">
+      <div className="flex w-full flex-col gap-16 pt-12">
         {missing.length > 0 && <ConfigNotice missing={missing} />}
         {loadError && <p className="text-sm text-destructive">Không tải được sản phẩm: {loadError}</p>}
 
-        <section aria-labelledby="categories" className="flex flex-col gap-6">
+        <section aria-labelledby="categories" className="flex flex-col gap-6 px-4 sm:px-8">
           <SectionTitle id="categories" title="Tìm theo danh mục" />
-          <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-6 sm:px-0">
+          <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-6 sm:gap-4 sm:px-0">
             {CATEGORIES.map((c) => (
               <Link key={c.label} href={c.href} className="group flex w-28 shrink-0 flex-col items-center gap-3 sm:w-auto">
                 <span className="relative flex aspect-square w-full items-center justify-center bg-muted transition-colors group-hover:bg-[#e9e9e9]">
@@ -95,14 +95,14 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <Link href={FEATURE.href} className="group relative block aspect-[5/2] w-full overflow-hidden bg-muted">
+        <Link href={FEATURE.href} className="group relative block aspect-square w-full overflow-hidden bg-muted sm:aspect-[12/5]">
           <Image src={FEATURE.src} alt={FEATURE.title} fill sizes="100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
         </Link>
 
         {onSale.length > 0 && (
-          <section aria-labelledby="sale" className="flex flex-col gap-6">
-            <SectionTitle id="sale" title="Đang giảm giá" href="/products?sort=price-asc" />
-            <div className="grid grid-cols-2 gap-x-3 gap-y-2 lg:grid-cols-4">
+          <section aria-labelledby="sale" className="flex flex-col gap-6 px-2 sm:px-4"><div className="px-2 sm:px-4">
+            <SectionTitle id="sale" title="Đang giảm giá" href="/products?sort=price-asc" /></div>
+            <div className="grid grid-cols-2 gap-x-2 gap-y-2 lg:grid-cols-4">
               {onSale.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -111,24 +111,28 @@ export default async function HomePage() {
         )}
 
         <section aria-labelledby="stories" className="flex flex-col gap-6">
-          <SectionTitle id="stories" title="Bộ sưu tập" />
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="px-4 sm:px-8">
+            <SectionTitle id="stories" title="Bộ sưu tập" />
+          </div>
+          <div className="grid gap-2 px-2 md:grid-cols-3">
             {STORIES.map((story) => (
               <Link key={story.src} href={story.href} className="group flex flex-col gap-3">
-                <span className="relative block aspect-[4/5] overflow-hidden bg-muted">
+                <span className="relative block aspect-[3/4] overflow-hidden bg-muted">
                   <Image src={story.src} alt={story.title} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
                 </span>
-                <span className="font-heading text-xl font-bold uppercase group-hover:underline">{story.title}</span>
-                <span className="-mt-2 text-sm text-[#4a4a4a]">{story.body}</span>
+                <span className="px-2 font-heading text-xl font-bold uppercase group-hover:underline">{story.title}</span>
+                <span className="-mt-2 px-2 text-sm text-[#4a4a4a]">{story.body}</span>
               </Link>
             ))}
           </div>
         </section>
 
         {women.length > 0 && (
-          <section aria-labelledby="women" className="flex flex-col gap-6">
-            <SectionTitle id="women" title="Mới cho Nữ" href="/products?gender=women" />
-            <div className="grid grid-cols-2 gap-x-3 gap-y-2 lg:grid-cols-4">
+          <section aria-labelledby="women" className="flex flex-col gap-6 px-2 sm:px-4">
+            <div className="px-2 sm:px-4">
+              <SectionTitle id="women" title="Mới cho Nữ" href="/products?gender=women" />
+            </div>
+            <div className="grid grid-cols-2 gap-x-2 gap-y-2 lg:grid-cols-4">
               {women.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -137,9 +141,11 @@ export default async function HomePage() {
         )}
 
         {men.length > 0 && (
-          <section aria-labelledby="men" className="flex flex-col gap-6">
-            <SectionTitle id="men" title="Mới cho Nam" href="/products?gender=men" />
-            <div className="grid grid-cols-2 gap-x-3 gap-y-2 lg:grid-cols-4">
+          <section aria-labelledby="men" className="flex flex-col gap-6 px-2 sm:px-4">
+            <div className="px-2 sm:px-4">
+              <SectionTitle id="men" title="Mới cho Nam" href="/products?gender=men" />
+            </div>
+            <div className="grid grid-cols-2 gap-x-2 gap-y-2 lg:grid-cols-4">
               {men.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -147,7 +153,7 @@ export default async function HomePage() {
           </section>
         )}
 
-        <section aria-labelledby="members" className="grid gap-8 bg-black px-6 py-10 text-white sm:px-10 lg:grid-cols-[1fr_2fr] lg:items-center">
+        <section aria-labelledby="members" className="grid gap-8 bg-black px-6 py-14 text-white sm:px-12 lg:grid-cols-[1fr_2fr] lg:items-center">
           <div className="flex flex-col items-start gap-4">
             <h2 id="members" className="font-heading text-4xl leading-none font-bold uppercase">
               Thành viên Thread &amp; Co.

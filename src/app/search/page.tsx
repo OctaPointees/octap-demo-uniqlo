@@ -18,7 +18,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   if (filters.q && isSupabaseConfigured()) results = await listProducts(filters).catch(() => []);
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 pt-8 sm:px-5">
+    <div className="w-full px-4 pt-8 sm:px-8">
       <form action="/search" role="search" className="mx-auto flex h-14 max-w-3xl items-center gap-3 border-b-2 border-black">
         <Search className="size-6 shrink-0" strokeWidth={1.6} aria-hidden />
         <input
@@ -46,7 +46,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
           <p className="mt-8 font-heading text-lg">
             {results.length} kết quả cho “<strong>{filters.q}</strong>”
           </p>
-          <div className="mt-5 grid grid-cols-2 gap-x-3 lg:grid-cols-4">
+          <div className="mt-5 grid grid-cols-2 gap-x-3 lg:grid-cols-4 2xl:grid-cols-5">
             {results.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
