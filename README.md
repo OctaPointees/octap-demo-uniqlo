@@ -8,19 +8,90 @@ A fictional clothing store that integrates OctaP loyalty through the public API 
 
 ## Run locally
 
-> **Uniqlo-style demo (this private repo only).** This copy of the store uses Uniqlo's photos, videos and
-> product data under `public/local-clone/` and `scripts/local/`, for the team to run on their own machines.
-> **Never push it to the public `OctaPointees/octap-demo` repo, and never deploy it** (no Cloudflare, no
-> public URL). Setup is the same as below, plus one step after `npx supabase start` (it also applies
-> `supabase/migrations/0007_local_catalog.sql`):
->
-> ```bash
-> node --env-file=.env.local scripts/local/import-clone-catalog.mjs   # 99 products, 574 variants
-> ```
->
-> Then open http://localhost:3000. Sandbox earns from the browser need `@octap/browser-sdk` newer than
-> 0.4 (the placeholder-signing fix); until it is released, sandbox points can be checked on the console.
+### Uniqlo-style demo: run it on your machine
 
+> This private repo (`OctaPointees/octap-demo-uniqlo`) is the store redesigned after Uniqlo, with
+> Uniqlo's photos, video and product data. It is for the team to run locally. **Never push it to the
+> public `OctaPointees/octap-demo` repo, never make this repo public, and never deploy it.**
+
+**What is where**
+
+| Part | Where | Notes |
+|---|---|---|
+| Products and orders | Local Supabase (Postgres in Docker), tables `products`, `product_variants`, `orders`, … | Each machine has its own database |
+| Table structure | `supabase/migrations/*.sql` (`0007_local_catalog.sql` adds gender, compare-at price, per-colour photo) | Applied by `npx supabase start` |
+| The 99 products | `scripts/local/clone-catalog.js`, loaded by `scripts/local/import-clone-catalog.mjs` | Run once after the database starts |
+| Photos and video | `public/local-clone/` (`home/`, `products/`, `men/`, `cdn/`) | The database stores only their paths |
+| Connection settings | `.env.local` (copy of `.env.example`) | Never commit it |
+
+**1. Install** (Node 24+, and Docker Desktop or Podman running)
+
+```bash
+git clone https://github.com/OctaPointees/octap-demo-uniqlo.git
+cd octap-demo-uniqlo
+npm install
+```
+
+**2. Start the database**
+
+```bash
+npx supabase start          # first run downloads the images; applies every migration and the seed
+npx supabase status -o env  # prints API_URL and SERVICE_ROLE_KEY for step 3
+```
+
+**3. Fill in `.env.local`**
+
+```bash
+cp .env.example .env.local
+```
+
+| Variable | Value |
+|---|---|
+| `SUPABASE_URL` | `API_URL` from step 2 (usually `http://127.0.0.1:54321`) |
+| `SUPABASE_SERVICE_ROLE_KEY` | `SERVICE_ROLE_KEY` from step 2 |
+| `NEXT_PUBLIC_OCTAP_API_URL` | The OctaP Core URL you test against (local Core `http://localhost:3000` needs the store on another port, see step 5; staging Core is fine too) |
+| `NEXT_PUBLIC_OCTAP_ORG_ID` | Your OctaP organization ID (Business console) |
+| `OCTAP_API_KEY` | An API key of that organization (`octap_test_…` for the sandbox, `octap_live_…` for live) |
+| `OCTAP_WEBHOOK_SECRET` | Shown once when the endpoint `<store-url>/api/octap/webhook` is registered in the console |
+| `NEXT_PUBLIC_SHOW_INSPECTOR` | `true` to show the SDK Inspector panel |
+
+The other variables (email, VNPay, campaign) are optional; see the table under "Deploy" below for each.
+Without the OctaP values the shop still opens and shows a "Configure .env" notice; only sign-in,
+points and vouchers need them. In the Business console, add the store's origin (for example
+`http://localhost:3002`) to the organization's sign-in origins, or the sign-in popup is refused (403).
+
+**4. Load the products**
+
+```bash
+node --env-file=.env.local scripts/local/import-clone-catalog.mjs
+# imported 99 products, 574 variants; the original products are unlisted
+```
+
+Safe to run again: it updates the same rows. To start the database over: `npx supabase db reset`,
+then run the import again.
+
+**5. Run the store**
+
+```bash
+npm run dev               # http://localhost:3000
+npm run dev -- -p 3002    # another port, when local OctaP Core already uses 3000
+```
+
+Pages: home (video hero), `/products?gender=women|men`, `/products/<slug>`, `/cart`, `/checkout`,
+`/orders`, `/rewards`, `/account`, `/search`, `/favorites`. Browse Supabase Studio at
+http://localhost:54323 to see the tables.
+
+**Troubleshooting**
+
+- *No photos:* check that `public/local-clone/` exists (it comes with the clone), then run step 4 again.
+- *"Configure .env" notice:* a variable from step 3 is missing; restart `npm run dev` after editing.
+- *Sign-in popup closes with 403:* the store's origin is not in the organization's sign-in origins.
+- *`npx supabase start` fails:* start Docker first. Podman on Windows: see the note below.
+- *Port in use:* pick another one with `-p`, and use that origin in the console too.
+- *Sandbox points from the browser:* need `@octap/browser-sdk` newer than 0.4 (the placeholder-signing
+  fix). Until it is released, check sandbox earns and redeems in the Business console instead.
+
+### Original store: setup reference
 
 Prerequisites: Node 24+, and Docker or Podman for the local Supabase stack.
 
