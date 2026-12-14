@@ -89,7 +89,7 @@ export function useClaim(voucherId: string) {
       }
       if (reserved.status === "CANCELLED")
         setStep({ kind: "error", message: "Lượt đổi đã bị huỷ và không trừ điểm. Bạn có thể thử lại." });
-      else setStep({ kind: "error", message: `The claim ended as ${reserved.status}.` });
+      else setStep({ kind: "error", message: `Lượt đổi kết thúc với trạng thái ${reserved.status}.` });
       return false;
     } catch (error) {
       setStep({ kind: "error", message: errorText(error) });
