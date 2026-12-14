@@ -1,9 +1,9 @@
 // LOCAL ONLY (branch local/uniqlo-style, never pushed): loads ../clone/site/assets/catalog.js into the
-// local Supabase as the store's catalogue. Run: node --env-file=.env.local scripts/local/import-clone-catalog.mjs
+// local Supabase as the store's catalogue (a copy of it lives next to this file). Run: node --env-file=.env.local scripts/local/import-clone-catalog.mjs
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 
-const source = new URL("../../../clone/site/assets/catalog.js", import.meta.url);
+const source = new URL("./clone-catalog.js", import.meta.url);
 const text = readFileSync(source, "utf8");
 const catalog = JSON.parse(text.slice(text.indexOf("["), text.lastIndexOf("]") + 1));
 
