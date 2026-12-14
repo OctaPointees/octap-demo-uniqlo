@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { useAuth } from "@/components/auth/auth-provider";
+import { SignInButton } from "@/components/auth/sign-in-button";
 import Image from "next/image";
 import { clearCart, useCart } from "@/components/cart/cart-store";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -223,9 +224,10 @@ export function CheckoutView() {
           ) : status === "unconfigured" ? (
             <p className="text-sm text-[#4a4a4a]">Chưa cấu hình đăng nhập nên chưa đặt hàng được.</p>
           ) : (
-            <p className="border border-black bg-white p-3 text-sm">
-              Đăng nhập (biểu tượng người ở đầu trang) để đặt hàng và tích điểm.
-            </p>
+            <div className="flex flex-col gap-3 border border-black bg-white p-4">
+              <p className="text-sm">Đăng nhập thành viên để đặt hàng và tích điểm cho đơn này.</p>
+              <SignInButton size="default" />
+            </div>
           )}
         </aside>
       </div>

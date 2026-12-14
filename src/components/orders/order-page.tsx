@@ -154,7 +154,7 @@ function SignedInOrder({ orderId }: { orderId: string }) {
     setActionError(null);
     try {
       if (order?.vouchers.some((v) => v.state === "selected")) {
-        if (!auth) throw new Error("Sign in again to use your vouchers.");
+        if (!auth) throw new Error("Hãy đăng nhập lại để dùng voucher.");
         setOrder(await spendOrderVoucher(auth, orderId, setPayStep));
       }
       setPayStep("paying");

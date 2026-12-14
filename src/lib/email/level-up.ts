@@ -57,37 +57,37 @@ export function levelUpEmail(
   change: Pick<LevelChange, "from" | "to">,
   { customerName, storeUrl }: { customerName: string | null; storeUrl: string | null },
 ): LevelUpEmail {
-  const greeting = customerName ? `Hi ${customerName.split(" ")[0]},` : "Hi,";
+  const greeting = customerName ? `Chào ${customerName.split(" ").at(-1)},` : "Chào bạn,";
   const boost = formatBoost(change.to.multiplierBps);
   const moved = change.from
-    ? `You moved up from ${change.from.name} to ${change.to.name}.`
-    : `You reached ${change.to.name}, your first membership level.`;
+    ? `Bạn đã lên hạng từ ${change.from.name} lên ${change.to.name}.`
+    : `Bạn đã đạt hạng ${change.to.name}, hạng thành viên đầu tiên của bạn.`;
   const perk = boost
-    ? `From now on, every purchase earns you ${boost}.`
-    : "Thank you for shopping with us.";
+    ? `Từ giờ, mỗi đơn hàng bạn được ${boost}.`
+    : "Cảm ơn bạn đã mua sắm cùng chúng tôi.";
   const link = storeUrl ? `${storeUrl}/account` : null;
 
   const text = [
     greeting,
     "",
     `${moved} ${perk}`,
-    ...(link ? ["", `See your level and points: ${link}`] : []),
+    ...(link ? ["", `Xem hạng và điểm của bạn: ${link}`] : []),
     "",
     `${STORE_NAME}`,
   ].join("\n");
 
   const html = `<!doctype html>
-<html><body style="margin:0;padding:24px;background:#f6f4f1;font-family:Arial,Helvetica,sans-serif;color:#1f1d1a">
-<table role="presentation" width="100%" style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:12px;padding:32px">
+<html><body style="margin:0;padding:24px;background:#f4f4f4;font-family:Arial,Helvetica,sans-serif;color:#000000">
+<table role="presentation" width="100%" style="max-width:520px;margin:0 auto;background:#ffffff;border-top:6px solid #ff0000;padding:32px">
 <tr><td>
-<p style="margin:0 0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#8a8379">${escapeHtml(STORE_NAME)} membership</p>
-<h1 style="margin:0 0 16px;font-size:24px">Welcome to ${escapeHtml(change.to.name)}</h1>
+<p style="margin:0 0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#767676">Thành viên ${escapeHtml(STORE_NAME)}</p>
+<h1 style="margin:0 0 16px;font-size:24px">Chào mừng bạn đến hạng ${escapeHtml(change.to.name)}</h1>
 <p style="margin:0 0 12px;font-size:15px;line-height:1.5">${escapeHtml(greeting)}</p>
 <p style="margin:0 0 12px;font-size:15px;line-height:1.5">${escapeHtml(moved)} ${escapeHtml(perk)}</p>
-${link ? `<p style="margin:24px 0 0"><a href="${escapeHtml(link)}" style="display:inline-block;background:#1f1d1a;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-size:14px">See your level</a></p>` : ""}
+${link ? `<p style="margin:24px 0 0"><a href="${escapeHtml(link)}" style="display:inline-block;background:#ff0000;color:#ffffff;text-decoration:none;padding:14px 24px;font-size:14px;font-weight:bold;text-transform:uppercase">Xem hạng của bạn</a></p>` : ""}
 </td></tr>
 </table>
 </body></html>`;
 
-  return { subject: `You're now ${change.to.name} at ${STORE_NAME}`, text, html };
+  return { subject: `Bạn đã lên hạng ${change.to.name} tại ${STORE_NAME}`, text, html };
 }

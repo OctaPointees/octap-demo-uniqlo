@@ -20,8 +20,8 @@ import { cn } from "cn";
 import { formatPoints } from "@/lib/points";
 import { describeDiscount, hasStarted, type CatalogVoucher } from "@/lib/rewards/types";
 
-const date = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" });
-const dateTime = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
+const date = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium" });
+const dateTime = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short" });
 
 /** The longest a browser timer can wait (about 24.8 days); a later start is checked on the next visit. */
 const MAX_TIMER_MS = 2_147_483_647;
@@ -58,7 +58,7 @@ function validity(v: CatalogVoucher): string | null {
 const CLAIMED_MS = 3000;
 
 /** The footer button: full width and flush with the card's edges. */
-const FOOTER_BUTTON = "h-12 w-full rounded-none text-sm";
+const FOOTER_BUTTON = "h-12 w-full rounded-none font-heading text-base font-bold uppercase";
 
 /**
  * One catalog voucher with its claim button.
@@ -105,33 +105,36 @@ export function VoucherCard({
       // a scheduled voucher reads as not yet open: dashed edge, muted icon
       className={cn("overflow-hidden rounded-none", opens && "border-dashed")}
     >
-      <CardHeader>
-        <div className="flex items-start justify-between gap-3">
-          <div
-            className={cn(
-              "flex size-10 shrink-0 items-center justify-center rounded-lg",
-              opens ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary",
-            )}
-          >
-            {opens ? <CalendarClock className="size-5" aria-hidden /> : <TicketPercent className="size-5" aria-hidden />}
-          </div>
-          <span className="text-right">
-            <span className="block font-heading text-2xl font-semibold tabular-nums">
+      <div
+        className={cn(
+          "relative -mt-6 flex min-h-32 flex-col justify-between gap-3 px-6 py-5 text-white",
+          opens ? "bg-[#767676]" : "bg-primary",
+        )}
+      >
+        <span className="flex items-center gap-2 font-heading text-xs font-bold tracking-[0.12em] uppercase">
+          {opens ? <CalendarClock className="size-4" aria-hidden /> : <TicketPercent className="size-4" aria-hidden />}
+          Voucher thành viên
+        </span>
+        <span className="font-heading text-4xl leading-none font-bold uppercase">{discount ?? voucher.title}</span>
+        {/* the ticket's punched edge */}
+        <span className="absolute -bottom-2 left-0 h-4 w-full bg-[radial-gradient(circle,var(--background)_5px,transparent_5.5px)] bg-[length:16px_16px] bg-repeat-x" aria-hidden />
+      </div>
+      <CardHeader className="pt-2">
+        <div className="flex items-baseline justify-between gap-3">
+          <CardTitle className="font-heading text-lg font-bold">{voucher.title}</CardTitle>
+          <span className="shrink-0 text-right">
+            <span className="font-heading text-2xl font-bold tabular-nums">
               {formatPoints(voucher.pointsCost)}
-            </span>
-            <span className="text-xs text-muted-foreground">
+            </span>{" "}
+            <span className="text-sm text-muted-foreground">
               {voucher.pointsCost === 0 ? "miễn phí" : "điểm"}
             </span>
           </span>
         </div>
         {opens && (
           <Badge variant="secondary" className="mt-2 w-fit gap-1">
-            <CalendarClock aria-hidden /> Starts {opens}
+            <CalendarClock aria-hidden /> Mở từ {opens}
           </Badge>
-        )}
-        <CardTitle className="mt-2">{voucher.title}</CardTitle>
-        {discount && (
-          <p className="text-sm font-medium text-primary">{discount}</p>
         )}
         {voucher.description && (
           <CardDescription className="line-clamp-3">
@@ -149,7 +152,7 @@ export function VoucherCard({
           </Badge>
         )}
         {voucher.remaining !== null && (
-          <Badge variant="outline">{voucher.remaining} left</Badge>
+          <Badge variant="outline">Còn {voucher.remaining}</Badge>
         )}
       </CardContent>
 
@@ -158,7 +161,7 @@ export function VoucherCard({
           // OctaP refuses a claim before the start, signed in or not: nothing to press yet
           <Button variant="secondary" disabled className={cn(FOOTER_BUTTON, "disabled:opacity-100")}>
             <CalendarClock aria-hidden />
-            Opens {opens}
+            Mở từ {opens}
           </Button>
         ) : status === "signed-in" ? (
           // Kept clickable at the limit on purpose: the store shows Core's refusal and why.
@@ -197,10 +200,10 @@ function ClaimMessage({ step }: { step: ClaimStep }) {
         role="status"
       >
         <CheckCircle2 className="size-4" aria-hidden />
-        Yours. Code <code className="font-mono">
+        Đổi thành công. Mã <code className="font-mono">
           {step.claim.serialCode}
         </code>{" "}
-        is in My vouchers.
+        đã có trong Voucher của tôi.
       </p>
     );
   }

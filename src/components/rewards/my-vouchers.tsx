@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { voucherReceiptUrl } from "@/lib/receipts";
 import { type MemberVoucher, type OwnershipStatus } from "@/lib/rewards/types";
 
-const date = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
+const date = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short" });
 
 const STATUS: Record<OwnershipStatus, { label: string; tone: PillTone }> = {
   AVAILABLE: { label: "Sẵn sàng dùng", tone: "positive" },
@@ -65,14 +65,14 @@ export function MyVouchers() {
     <section className="flex flex-col" aria-labelledby="my-vouchers-title">
       <header className="flex items-center justify-between gap-4 pb-3">
         <div>
-          <h2 id="my-vouchers-title" className="font-heading text-lg font-semibold">
-            My vouchers
+          <h2 id="my-vouchers-title" className="font-heading text-xl font-bold">
+            Voucher của tôi
           </h2>
           <p className="text-xs text-muted-foreground">Voucher bạn đã đổi bằng điểm</p>
         </div>
         <Button variant="outline" size="sm" onClick={() => void reload()} disabled={loading}>
           <RefreshCw className={loading ? "animate-spin" : undefined} aria-hidden />
-          Refresh
+          Làm mới
         </Button>
       </header>
 
@@ -84,9 +84,9 @@ export function MyVouchers() {
         </div>
       ) : vouchers.length === 0 ? (
         <p className="border-t py-6 text-sm text-muted-foreground">
-          No vouchers yet.{" "}
+          Chưa có voucher nào.{" "}
           <Link href="/rewards" className="underline underline-offset-4">
-            Browse vouchers
+            Xem ưu đãi
           </Link>
         </p>
       ) : (
@@ -100,7 +100,7 @@ export function MyVouchers() {
                   {v.status === "AVAILABLE" && (
                     // used on an order at checkout, where its discount is applied
                     <Button size="sm" variant="outline" asChild>
-                      <Link href="/">Dùng khi thanh toán</Link>
+                      <Link href="/cart">Dùng khi thanh toán</Link>
                     </Button>
                   )}
                 </>
@@ -128,7 +128,7 @@ export function MyVouchers() {
                       className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
                     >
                       <ExternalLink className="size-3.5" aria-hidden />
-                      View receipt
+                      Xem biên nhận
                     </a>
                   )}
                 </div>

@@ -42,10 +42,10 @@ describe("levelUpEmail", () => {
       { from: silver, to: gold },
       { customerName: "Alice Nguyen", storeUrl: "https://shop.example" },
     );
-    expect(email.subject).toBe("You're now Gold at Thread & Co.");
-    expect(email.text).toContain("Hi Alice,");
-    expect(email.text).toContain("You moved up from Silver to Gold.");
-    expect(email.text).toContain("1.5x points");
+    expect(email.subject).toBe("Bạn đã lên hạng Gold tại Thread & Co.");
+    expect(email.text).toContain("Chào Nguyen,");
+    expect(email.text).toContain("Bạn đã lên hạng từ Silver lên Gold.");
+    expect(email.text).toContain("1.5x điểm");
     expect(email.text).toContain("https://shop.example/account");
     expect(email.html).toContain('href="https://shop.example/account"');
   });
@@ -55,9 +55,9 @@ describe("levelUpEmail", () => {
       { from: null, to: { id: "l0", name: "Member", multiplierBps: 10_000 } },
       { customerName: null, storeUrl: null },
     );
-    expect(email.text).toMatch(/^Hi,/);
-    expect(email.text).toContain("You reached Member, your first membership level.");
-    expect(email.text).not.toContain("points");
+    expect(email.text).toMatch(/^Chào bạn,/);
+    expect(email.text).toContain("Bạn đã đạt hạng Member, hạng thành viên đầu tiên của bạn.");
+    expect(email.text).not.toContain("điểm");
     expect(email.html).not.toContain("href=");
   });
 
@@ -68,6 +68,6 @@ describe("levelUpEmail", () => {
     );
     expect(email.html).not.toContain("<b>Gold</b>");
     expect(email.html).toContain("&#60;b&#62;Gold&#60;/b&#62;");
-    expect(email.html).toContain("Hi Tom,");
+    expect(email.html).toContain("Chào Jerry,");
   });
 });

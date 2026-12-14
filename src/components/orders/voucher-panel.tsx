@@ -102,18 +102,18 @@ export function VoucherPanel({ order, onChange, onBusyChange, disabled }: Vouche
   return (
     <div className="flex flex-col gap-3">
       {selected.length > 0 && (
-        <section aria-labelledby="use-voucher" className="flex flex-col gap-3 rounded-xl border bg-muted/30 p-4">
+        <section aria-labelledby="use-voucher" className="flex flex-col gap-3 border bg-background p-5">
           <h3
             id="use-voucher"
-            className="flex items-center justify-between gap-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+            className="flex items-center justify-between gap-2 font-heading text-lg font-bold"
           >
             <span className="flex items-center gap-2">
               <TicketPercent className="size-4 text-primary" aria-hidden />
-              {selected.length === 1 ? "Voucher" : "Vouchers"}
+              Voucher
             </span>
             {quote && quote.max > 0 && (
               <span className="tabular-nums">
-                {selected.length} of {quote.max}
+                {selected.length}/{quote.max}
               </span>
             )}
           </h3>
@@ -130,7 +130,7 @@ export function VoucherPanel({ order, onChange, onBusyChange, disabled }: Vouche
                     size="icon-sm"
                     onClick={() => void remove(voucher.ownershipId)}
                     disabled={busy || disabled}
-                    aria-label={`Remove ${voucher.title}`}
+                    aria-label={`Bỏ ${voucher.title}`}
                   >
                     {pending === voucher.ownershipId ? <Loader2 className="animate-spin" aria-hidden /> : <X aria-hidden />}
                   </Button>
@@ -139,8 +139,7 @@ export function VoucherPanel({ order, onChange, onBusyChange, disabled }: Vouche
             ))}
           </ul>
           <p className="text-sm text-muted-foreground">
-            {selected.length === 1 ? "Used when you pay" : "All used together when you pay"}. Until then you can
-            remove {selected.length === 1 ? "it" : "them"}.
+            Voucher chỉ được dùng khi bạn thanh toán. Trước đó bạn vẫn có thể bỏ ra.
           </p>
           {error && !open && (
             <Alert variant="destructive">
@@ -152,11 +151,11 @@ export function VoucherPanel({ order, onChange, onBusyChange, disabled }: Vouche
       {canAdd && quote && (
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
-            <Button variant="outline" size="lg" className="h-11 w-full" disabled={disabled}>
+            <Button variant="outline" size="lg" className="h-12 w-full border-black font-heading text-base font-bold" disabled={disabled}>
               <TicketPercent aria-hidden />
-              {selected.length === 0 ? "Apply vouchers" : "Add another voucher"}
+              {selected.length === 0 ? "Chọn voucher" : "Thêm voucher khác"}
               {usableCount > 0 && (
-                <span className="rounded-full bg-accent px-1.5 text-xs font-semibold text-accent-foreground tabular-nums">
+                <span className="rounded-full bg-primary px-1.5 text-xs font-semibold text-white tabular-nums">
                   {usableCount}
                 </span>
               )}
@@ -165,11 +164,11 @@ export function VoucherPanel({ order, onChange, onBusyChange, disabled }: Vouche
           <SheetContent className="flex flex-col">
             <SheetHeader>
               <SheetTitle className="flex items-center gap-2">
-                <TicketPercent className="size-4" aria-hidden /> Use vouchers
+                <TicketPercent className="size-4" aria-hidden /> Dùng voucher
               </SheetTitle>
               <SheetDescription>
-                Stack up to {quote.max}, one of each kind ({quote.count} added). You can remove them again before
-                you pay.
+                Dùng tối đa {quote.max} voucher, mỗi loại một cái (đã chọn {quote.count}). Bạn có thể bỏ ra trước khi
+                thanh toán.
               </SheetDescription>
             </SheetHeader>
             <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-4">
@@ -179,9 +178,9 @@ export function VoucherPanel({ order, onChange, onBusyChange, disabled }: Vouche
                 </Alert>
               )}
               {quote.options.length === 0 ? (
-                <p className="text-sm text-muted-foreground">You have no vouchers ready to use. Get one in Vouchers.</p>
+                <p className="text-sm text-muted-foreground">Bạn chưa có voucher nào dùng được. Hãy đổi voucher ở trang Ưu đãi.</p>
               ) : (
-                <ul className="flex flex-col gap-3" aria-label="Your vouchers">
+                <ul className="flex flex-col gap-3" aria-label="Voucher của bạn">
                   {quote.options.map((option) => {
                     const discount = option.discountMinor;
                     return (
@@ -191,7 +190,7 @@ export function VoucherPanel({ order, onChange, onBusyChange, disabled }: Vouche
                         className={discount === null ? "opacity-60" : undefined}
                         stub={
                           discount === null ? (
-                            <span className="text-xs text-muted-foreground">Can&apos;t be added</span>
+                            <span className="text-xs text-muted-foreground">Không áp dụng được</span>
                           ) : (
                             <>
                               <span className="text-sm font-semibold tabular-nums">−{formatVnd(discount)}</span>
@@ -199,10 +198,10 @@ export function VoucherPanel({ order, onChange, onBusyChange, disabled }: Vouche
                                 size="sm"
                                 onClick={() => void choose(option.serialCode)}
                                 disabled={busy || disabled}
-                                aria-label={`Apply ${option.title}`}
+                                aria-label={`Áp dụng ${option.title}`}
                               >
                                 {pending === option.serialCode && <Loader2 className="animate-spin" aria-hidden />}
-                                Apply
+                                Áp dụng
                               </Button>
                             </>
                           )
@@ -224,8 +223,8 @@ export function VoucherPanel({ order, onChange, onBusyChange, disabled }: Vouche
             </div>
             <SheetFooter>
               <p className="text-xs text-muted-foreground">
-                Amount-off vouchers come off first, then each percent off what&apos;s left. Vouchers come before points
-                and don&apos;t cover shipping. They are used only when you pay.
+                Voucher giảm tiền được trừ trước, sau đó đến voucher giảm theo phần trăm trên số còn lại. Voucher được
+                áp dụng trước điểm và không trừ vào phí giao hàng. Voucher chỉ được dùng khi bạn thanh toán.
               </p>
             </SheetFooter>
           </SheetContent>

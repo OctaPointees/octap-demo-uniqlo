@@ -6,24 +6,24 @@ import type { EarnFailureReason, EarnView } from "@/lib/orders/types";
 
 const FAILURE: Record<EarnFailureReason, { title: string; body: string }> = {
   budget: {
-    title: "No points for this order",
-    body: "The program's points budget is used up; the order is paid but no points were earned.",
+    title: "Đơn này không được cộng điểm",
+    body: "Ngân sách điểm của chương trình đã hết; đơn đã thanh toán nhưng không được cộng điểm.",
   },
   license: {
-    title: "No points for this order",
-    body: "The store's OctaP license doesn't allow earning right now; the order is paid but no points were earned.",
+    title: "Đơn này không được cộng điểm",
+    body: "Gói OctaP của cửa hàng hiện không cho phép tích điểm; đơn đã thanh toán nhưng không được cộng điểm.",
   },
   too_small: {
-    title: "No points for this order",
-    body: "This order is too small to earn a point.",
+    title: "Đơn này không được cộng điểm",
+    body: "Giá trị đơn quá nhỏ để được cộng điểm.",
   },
   chain: {
-    title: "Points not verified",
-    body: "OctaP accepted the earn, but it couldn't be verified. The order is paid; you can try again.",
+    title: "Điểm chưa được xác nhận",
+    body: "OctaP đã nhận yêu cầu cộng điểm nhưng chưa xác nhận được. Đơn đã thanh toán; bạn có thể thử lại.",
   },
   other: {
-    title: "No points for this order",
-    body: "OctaP refused the earn. The order is paid.",
+    title: "Đơn này không được cộng điểm",
+    body: "OctaP từ chối cộng điểm. Đơn đã được thanh toán.",
   },
 };
 
@@ -38,8 +38,8 @@ export function EarnNotice({ earn, retrying, onRetry }: EarnNoticeProps) {
   if (earn.state === "pending") {
     return (
       <p className="text-xs text-muted-foreground">
-        Your points are being verified. A first earn also sets up your membership, so it can take a little
-        longer.
+        Điểm của bạn đang được xác nhận. Lần tích điểm đầu tiên cũng tạo tài khoản thành viên nên có thể lâu hơn
+        một chút.
       </p>
     );
   }
@@ -55,7 +55,7 @@ export function EarnNotice({ earn, retrying, onRetry }: EarnNoticeProps) {
         {earn.canRetry && (
           <Button size="sm" variant="outline" onClick={onRetry} disabled={retrying}>
             {retrying ? <Loader2 className="animate-spin" aria-hidden /> : <RotateCcw aria-hidden />}
-            Try earning again
+            Thử cộng điểm lại
           </Button>
         )}
       </AlertDescription>

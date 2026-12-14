@@ -43,7 +43,7 @@ export interface LevelCard {
   updating: boolean;
 }
 
-const date = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" });
+const date = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium" });
 
 /** A count in the rule's unit. */
 export function formatRuleAmount(rule: Rule, value: number): string {
@@ -51,16 +51,16 @@ export function formatRuleAmount(rule: Rule, value: number): string {
     case "MONEY_SPENT":
       return formatVnd(value);
     case "PURCHASE_COUNT":
-      return `${formatPoints(value)} ${value === 1 ? "order" : "orders"}`;
+      return `${formatPoints(value)} đơn hàng`;
     default:
-      return `${formatPoints(value)} points`;
+      return `${formatPoints(value)} điểm`;
   }
 }
 
 /** A level's boost on earns, such as "1.5x points"; `null` for none (1x). */
 export function formatBoost(multiplierBps: number): string | null {
   if (multiplierBps <= 10_000) return null;
-  return `${Number((multiplierBps / 10_000).toFixed(2))}x points`;
+  return `${Number((multiplierBps / 10_000).toFixed(2))}x điểm`;
 }
 
 /**
@@ -108,10 +108,10 @@ export function toLevelCard(answer: MemberLevelProgress | null, levelIds: readon
                 }
               : null,
             window: progress.countedSince
-              ? `Purchases since ${date.format(new Date(progress.countedSince))} count`
+              ? `Tính các đơn từ ${date.format(new Date(progress.countedSince))}`
               : null,
             review: progress.nextDownCheckAt
-              ? `Level reviewed on ${date.format(new Date(progress.nextDownCheckAt))}`
+              ? `Xét lại hạng vào ${date.format(new Date(progress.nextDownCheckAt))}`
               : null,
           }
         : null,

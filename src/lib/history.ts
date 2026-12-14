@@ -6,12 +6,12 @@ import { formatPoints } from "@/lib/points";
 export type Direction = "in" | "out" | null;
 
 const TYPE_LABEL: Record<LoyaltyTransactionDto["transactionType"], string> = {
-  EARN: "Earned",
-  REDEEM: "Redeemed",
-  REVERSAL: "Reversed",
-  TRANSFER: "Transfer",
-  EXPIRY: "Expired",
-  ADJUSTMENT: "Adjustment",
+  EARN: "Tích điểm",
+  REDEEM: "Dùng điểm",
+  REVERSAL: "Đảo giao dịch",
+  TRANSFER: "Chuyển điểm",
+  EXPIRY: "Hết hạn",
+  ADJUSTMENT: "Điều chỉnh",
 };
 
 /**
@@ -43,8 +43,8 @@ export function direction(tx: LoyaltyTransactionDto): Direction {
 export function historyLabel(tx: LoyaltyTransactionDto): string {
   if (tx.transactionType === "REVERSAL") {
     const undid = reversedType(tx);
-    if (undid === "EARN") return "Points taken back (refund)";
-    if (undid === "REDEEM") return "Points returned";
+    if (undid === "EARN") return "Thu hồi điểm (hoàn tiền)";
+    if (undid === "REDEEM") return "Hoàn lại điểm";
   }
   return TYPE_LABEL[tx.transactionType];
 }

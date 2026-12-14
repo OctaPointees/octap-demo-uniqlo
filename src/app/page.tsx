@@ -1,7 +1,9 @@
+import { BadgePercent, Coins, Crown, Ticket } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
 import { ConfigNotice } from "@/components/config-notice";
+import { HeroVideo } from "@/components/home/hero-video";
 import { ProductCard } from "@/components/product-card";
 import { type ProductSummary } from "@/lib/catalog";
 import { missingServerEnv } from "@/lib/env";
@@ -11,29 +13,48 @@ import { isSupabaseConfigured } from "@/lib/supabase/server";
 // Products come from Supabase on every request; nothing here is prerendered.
 export const dynamic = "force-dynamic";
 
-// LOCAL ONLY: the banners live in public/local-clone (git-ignored), copied from ../clone.
-const BANNERS = [
-  { src: "/local-clone/home/banner-19.jpg", href: "/products", title: "Ưu đãi mùa lễ hội", body: "Tích điểm trên mọi đơn hàng", ratio: "aspect-[5/2]" },
-  { src: "/local-clone/home/banner-20.jpg", href: "/products?gender=women&category=outerwear", title: "Áo khoác nữ", body: "Ấm áp cho ngày đông", ratio: "aspect-[2/1]" },
-  { src: "/local-clone/home/banner-22.jpg", href: "/products?gender=women", title: "Bộ sưu tập Nữ", body: "Mặc đẹp mỗi ngày", ratio: "aspect-[2/1]" },
-  { src: "/local-clone/home/banner-24.jpg", href: "/products?gender=men", title: "Bộ sưu tập Nam", body: "Đơn giản, bền bỉ", ratio: "aspect-[5/2]" },
+// LOCAL ONLY: the images live in public/local-clone (git-ignored), copied from ../clone.
+const CATEGORIES = [
+  { src: "/local-clone/home/badge-01.png", label: "Nữ", href: "/products?gender=women" },
+  { src: "/local-clone/home/badge-02.png", label: "Nam", href: "/products?gender=men" },
+  { src: "/local-clone/home/badge-05.png", label: "Áo khoác", href: "/products?category=outerwear" },
+  { src: "/local-clone/home/badge-07.png", label: "Quần", href: "/products?category=bottoms" },
+  { src: "/local-clone/home/badge-10.png", label: "Hàng mới về", href: "/products" },
+  { src: "/local-clone/home/badge-18.jpg", label: "Giá tốt", href: "/products?sort=price-asc" },
+] as const;
+
+const FEATURE = {
+  src: "/local-clone/home/banner-19.jpg",
+  href: "/rewards",
+  title: "Ưu đãi mùa lễ hội",
+  body: "Đổi điểm lấy voucher và giảm giá ngay khi thanh toán.",
+} as const;
+
+const STORIES = [
+  { src: "/local-clone/home/banner-20.jpg", href: "/products?gender=women&category=outerwear", title: "Áo khoác Nữ", body: "Ấm áp, nhẹ nhàng cho ngày đông" },
+  { src: "/local-clone/home/banner-24.jpg", href: "/products?gender=men", title: "Bộ sưu tập Nam", body: "Đơn giản, bền bỉ, dễ phối" },
+  { src: "/local-clone/home/banner-22.jpg", href: "/products?gender=women", title: "Bộ sưu tập Nữ", body: "Mặc đẹp mỗi ngày" },
 ] as const;
 
 const PERKS = [
-  { title: "Tích điểm", body: "Mỗi đơn hàng đã thanh toán cộng điểm vào tài khoản thành viên của bạn." },
-  { title: "Dùng điểm", body: "Dùng điểm để giảm tiền ngay ở bước thanh toán, 1 điểm = 1 VND." },
-  { title: "Đổi voucher", body: "Đổi điểm lấy voucher giảm giá ở trang Ưu đãi." },
-  { title: "Lên hạng", body: "Mua sắm nhiều hơn để lên hạng và nhận thêm điểm cho mỗi đơn." },
+  { icon: Coins, title: "Tích điểm", body: "Mỗi đơn đã thanh toán cộng điểm vào tài khoản thành viên." },
+  { icon: BadgePercent, title: "Dùng điểm", body: "Giảm tiền ngay ở bước thanh toán, 1 điểm = 1 VND." },
+  { icon: Ticket, title: "Đổi voucher", body: "Đổi điểm lấy voucher giảm giá ở trang Ưu đãi." },
+  { icon: Crown, title: "Lên hạng", body: "Mua nhiều hơn để lên hạng và nhận thêm điểm mỗi đơn." },
 ] as const;
 
-function Category({ product, label, href }: { product: ProductSummary | undefined; label: string; href: string }) {
+function SectionTitle({ id, title, href }: { id: string; title: string; href?: string }) {
   return (
-    <Link href={href} className="group flex w-28 shrink-0 flex-col items-center gap-2 sm:w-32">
-      <div className="relative aspect-square w-full overflow-hidden bg-muted">
-        {product && <Image src={product.imageUrl} alt="" fill sizes="128px" className="object-cover object-top" />}
-      </div>
-      <span className="text-center font-heading text-sm font-semibold group-hover:underline">{label}</span>
-    </Link>
+    <div className="flex items-end justify-between gap-4">
+      <h2 id={id} className="font-heading text-[28px] leading-none font-bold sm:text-[32px]">
+        {title}
+      </h2>
+      {href && (
+        <Link href={href} className="font-heading text-sm font-bold underline underline-offset-4 hover:no-underline">
+          Xem tất cả
+        </Link>
+      )}
+    </div>
   );
 }
 
@@ -48,75 +69,106 @@ export default async function HomePage() {
       loadError = error instanceof Error ? error.message : String(error);
     }
   }
-  const pick = (gender: string, category: string, nth = 0) =>
-    products.filter((p) => p.gender === gender && p.category === category)[nth];
-  const featured = [...products].sort((a, b) => (b.compareAtMinor ?? 0) - (a.compareAtMinor ?? 0)).slice(0, 8);
+  const onSale = products.filter((p) => p.compareAtMinor !== null && p.compareAtMinor > p.priceMinor).slice(0, 8);
+  const women = products.filter((p) => p.gender === "women").slice(0, 4);
+  const men = products.filter((p) => p.gender === "men").slice(0, 4);
 
   return (
     <div className="flex flex-col">
-      <section className="relative aspect-[5/2] w-full overflow-hidden bg-[#e9eef5]">
-        <Image src="/local-clone/home/hero-poster.jpg" alt="Mùa lễ hội tại Thread & Co." fill priority sizes="100vw" className="object-cover" />
-      </section>
+      <HeroVideo />
 
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-14 px-4 pt-10 sm:px-5">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-16 px-4 pt-12 sm:px-5">
         {missing.length > 0 && <ConfigNotice missing={missing} />}
         {loadError && <p className="text-sm text-destructive">Không tải được sản phẩm: {loadError}</p>}
 
-        <section aria-labelledby="categories" className="flex flex-col gap-5">
-          <h2 id="categories" className="font-heading text-2xl font-bold">
-            Tìm theo danh mục
-          </h2>
-          <div className="flex gap-4 overflow-x-auto pb-2">
-            <Category product={pick("women", "outerwear")} label="Áo khoác nữ" href="/products?gender=women&category=outerwear" />
-            <Category product={pick("women", "outerwear", 5)} label="Tất cả đồ nữ" href="/products?gender=women" />
-            <Category product={pick("men", "outerwear")} label="Áo khoác nam" href="/products?gender=men&category=outerwear" />
-            <Category product={pick("men", "bottoms")} label="Quần nam" href="/products?gender=men&category=bottoms" />
-            <Category product={pick("men", "outerwear", 6)} label="Tất cả đồ nam" href="/products?gender=men" />
-            <Category product={featured[0]} label="Đang giảm giá" href="/products?sort=price-asc" />
+        <section aria-labelledby="categories" className="flex flex-col gap-6">
+          <SectionTitle id="categories" title="Tìm theo danh mục" />
+          <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-6 sm:px-0">
+            {CATEGORIES.map((c) => (
+              <Link key={c.label} href={c.href} className="group flex w-28 shrink-0 flex-col items-center gap-3 sm:w-auto">
+                <span className="relative flex aspect-square w-full items-center justify-center bg-muted transition-colors group-hover:bg-[#e9e9e9]">
+                  <Image src={c.src} alt="" width={120} height={120} className="size-3/4 object-contain mix-blend-multiply" />
+                </span>
+                <span className="font-heading text-[15px] font-semibold group-hover:underline">{c.label}</span>
+              </Link>
+            ))}
           </div>
         </section>
 
-        <section className="flex flex-col gap-6">
-          {BANNERS.map((banner) => (
-            <Link key={banner.src} href={banner.href} className={`group relative block w-full overflow-hidden bg-muted ${banner.ratio}`}>
-              <Image src={banner.src} alt={banner.title} fill sizes="100vw" className="object-cover" />
-              <span className="absolute bottom-0 left-0 flex flex-col gap-1 bg-white px-3 py-2 sm:px-5 sm:py-4">
-                <span className="font-heading text-base leading-none font-bold uppercase group-hover:underline sm:text-2xl">{banner.title}</span>
-                <span className="hidden text-sm text-[#4a4a4a] sm:block">{banner.body}</span>
-              </span>
-            </Link>
-          ))}
-        </section>
+        <Link href={FEATURE.href} className="group relative block aspect-[5/2] w-full overflow-hidden bg-muted">
+          <Image src={FEATURE.src} alt={FEATURE.title} fill sizes="100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
+        </Link>
 
-        <section aria-labelledby="members" className="grid gap-px bg-border md:grid-cols-4">
-          <h2 id="members" className="sr-only">
-            Thành viên Thread &amp; Co.
-          </h2>
-          {PERKS.map((perk) => (
-            <div key={perk.title} className="flex flex-col gap-2 bg-muted p-6">
-              <span className="font-heading text-xl font-bold uppercase">{perk.title}</span>
-              <span className="text-sm text-[#4a4a4a]">{perk.body}</span>
-            </div>
-          ))}
-        </section>
-
-        {featured.length > 0 && (
-          <section aria-labelledby="featured" className="flex flex-col gap-5">
-            <div className="flex items-baseline justify-between">
-              <h2 id="featured" className="font-heading text-2xl font-bold">
-                Sản phẩm nổi bật
-              </h2>
-              <Link href="/products" className="font-heading text-sm font-semibold underline underline-offset-2">
-                Xem tất cả
-              </Link>
-            </div>
-            <div className="grid grid-cols-2 gap-x-3 lg:grid-cols-4">
-              {featured.map((product) => (
+        {onSale.length > 0 && (
+          <section aria-labelledby="sale" className="flex flex-col gap-6">
+            <SectionTitle id="sale" title="Đang giảm giá" href="/products?sort=price-asc" />
+            <div className="grid grid-cols-2 gap-x-3 gap-y-2 lg:grid-cols-4">
+              {onSale.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
           </section>
         )}
+
+        <section aria-labelledby="stories" className="flex flex-col gap-6">
+          <SectionTitle id="stories" title="Bộ sưu tập" />
+          <div className="grid gap-4 md:grid-cols-3">
+            {STORIES.map((story) => (
+              <Link key={story.src} href={story.href} className="group flex flex-col gap-3">
+                <span className="relative block aspect-[4/5] overflow-hidden bg-muted">
+                  <Image src={story.src} alt={story.title} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+                </span>
+                <span className="font-heading text-xl font-bold uppercase group-hover:underline">{story.title}</span>
+                <span className="-mt-2 text-sm text-[#4a4a4a]">{story.body}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {women.length > 0 && (
+          <section aria-labelledby="women" className="flex flex-col gap-6">
+            <SectionTitle id="women" title="Mới cho Nữ" href="/products?gender=women" />
+            <div className="grid grid-cols-2 gap-x-3 gap-y-2 lg:grid-cols-4">
+              {women.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {men.length > 0 && (
+          <section aria-labelledby="men" className="flex flex-col gap-6">
+            <SectionTitle id="men" title="Mới cho Nam" href="/products?gender=men" />
+            <div className="grid grid-cols-2 gap-x-3 gap-y-2 lg:grid-cols-4">
+              {men.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section aria-labelledby="members" className="grid gap-8 bg-black px-6 py-10 text-white sm:px-10 lg:grid-cols-[1fr_2fr] lg:items-center">
+          <div className="flex flex-col items-start gap-4">
+            <h2 id="members" className="font-heading text-4xl leading-none font-bold uppercase">
+              Thành viên Thread &amp; Co.
+            </h2>
+            <p className="text-white/80">Miễn phí, đăng nhập bằng Google. Điểm của bạn được OctaP ghi nhận minh bạch.</p>
+            <Link href="/rewards" className="bg-primary px-8 py-3.5 font-heading text-base font-bold uppercase hover:opacity-90">
+              Xem ưu đãi
+            </Link>
+          </div>
+          <ul className="grid gap-px bg-white/15 sm:grid-cols-2">
+            {PERKS.map(({ icon: Icon, title, body }) => (
+              <li key={title} className="flex gap-4 bg-black p-5">
+                <Icon className="size-7 shrink-0 text-primary" strokeWidth={1.6} aria-hidden />
+                <span className="flex flex-col gap-1">
+                  <span className="font-heading text-lg font-bold uppercase">{title}</span>
+                  <span className="text-sm text-white/75">{body}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </div>
   );

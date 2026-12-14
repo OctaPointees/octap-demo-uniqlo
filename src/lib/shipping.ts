@@ -30,20 +30,20 @@ export function checkShipping(
 ): { ok: true; details: ShippingDetails } | { ok: false; field: ShippingField; message: string } {
   const body = (input ?? {}) as Partial<Record<ShippingField, unknown>>;
   const name = typeof body.recipientName === "string" ? body.recipientName.trim() : "";
-  if (!name) return { ok: false, field: "recipientName", message: "Enter the recipient's name." };
+  if (!name) return { ok: false, field: "recipientName", message: "Nhập họ tên người nhận." };
   if (name.length > MAX_NAME) {
-    return { ok: false, field: "recipientName", message: `The name is at most ${MAX_NAME} characters.` };
+    return { ok: false, field: "recipientName", message: `Họ tên tối đa ${MAX_NAME} ký tự.` };
   }
   const phone = typeof body.phone === "string" ? normalizePhone(body.phone) : null;
   if (!phone) {
-    return { ok: false, field: "phone", message: "Enter a Vietnamese mobile number, like 0912 345 678." };
+    return { ok: false, field: "phone", message: "Nhập số điện thoại di động Việt Nam, ví dụ 0912 345 678." };
   }
   const address = typeof body.address === "string" ? body.address.trim() : "";
   if (address.length < 10) {
-    return { ok: false, field: "address", message: "Enter the full address: street, ward, district and city." };
+    return { ok: false, field: "address", message: "Nhập địa chỉ đầy đủ: số nhà, đường, phường, quận và tỉnh/thành." };
   }
   if (address.length > MAX_ADDRESS) {
-    return { ok: false, field: "address", message: `The address is at most ${MAX_ADDRESS} characters.` };
+    return { ok: false, field: "address", message: `Địa chỉ tối đa ${MAX_ADDRESS} ký tự.` };
   }
   return { ok: true, details: { recipientName: name, phone, address } };
 }

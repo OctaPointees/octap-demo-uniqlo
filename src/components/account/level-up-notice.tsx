@@ -85,20 +85,20 @@ export function LevelUpNotice() {
         <TierBadge tier={tier} className="mx-auto size-20 [&_svg]:size-10" />
         <div className="flex flex-col gap-1.5">
           <DialogTitle className="font-heading text-2xl font-bold tracking-tight">
-            You&apos;re now <span className={TIER_STYLE[tier].name}>{reached.name}</span>
+            Bạn đã lên hạng <span className={TIER_STYLE[tier].name}>{reached.name}</span>
           </DialogTitle>
           <DialogDescription>
             {reached.boost
-              ? `Every order now earns ${reached.boost}.`
-              : "Thanks for shopping with us. Keep going for the next level."}
+              ? `Từ giờ mỗi đơn hàng được ${reached.boost}.`
+              : "Cảm ơn bạn đã mua sắm. Tiếp tục để lên hạng tiếp theo nhé."}
           </DialogDescription>
         </div>
         <div className="flex justify-center gap-2">
           <DialogClose asChild>
-            <Button variant="outline">Close</Button>
+            <Button variant="outline">Đóng</Button>
           </DialogClose>
           <Button asChild onClick={dismiss}>
-            <Link href="/account">See your level</Link>
+            <Link href="/account">Xem hạng của bạn</Link>
           </Button>
         </div>
       </DialogContent>

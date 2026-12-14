@@ -12,8 +12,8 @@ export function SessionExpiredNotice() {
   return (
     <Alert className="mb-6">
       <Clock />
-      <AlertTitle>Session expired, sign in again</AlertTitle>
-      <AlertDescription>Use the Google button in the header to continue.</AlertDescription>
+      <AlertTitle>Phiên đăng nhập đã hết hạn</AlertTitle>
+      <AlertDescription>Bấm biểu tượng người ở đầu trang để đăng nhập lại.</AlertDescription>
     </Alert>
   );
 }

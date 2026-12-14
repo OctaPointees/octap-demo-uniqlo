@@ -4,8 +4,8 @@ import { signingProblem } from "./signing-errors";
 
 describe("signingProblem", () => {
   it("words a refused signature and a missing signer plainly", () => {
-    expect(signingProblem("signing-refused")?.title).toBe("OctaP didn't approve this step");
-    expect(signingProblem("signer-unavailable")?.title).toBe("Approving isn't available right now");
+    expect(signingProblem("signing-refused")?.title).toBe("OctaP chưa chấp nhận bước này");
+    expect(signingProblem("signer-unavailable")?.title).toBe("Hiện chưa thể xác nhận");
   });
 
   it("leaves every other code to the caller", () => {

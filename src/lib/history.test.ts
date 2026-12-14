@@ -23,21 +23,21 @@ describe("history rows", () => {
   it("shows a refunded earn as points taken back", () => {
     const row = tx({ transactionType: "REVERSAL", metadata: { reversedTransactionType: "EARN" } });
     expect(direction(row)).toBe("out");
-    expect(historyLabel(row)).toBe("Points taken back (refund)");
+    expect(historyLabel(row)).toBe("Thu hồi điểm (hoàn tiền)");
     expect(signedPoints(row)).toBe("−400");
   });
 
   it("shows a reversed redeem as points returned", () => {
     const row = tx({ transactionType: "REVERSAL", pointsAmount: 200, metadata: { reversedTransactionType: "REDEEM" } });
     expect(direction(row)).toBe("in");
-    expect(historyLabel(row)).toBe("Points returned");
+    expect(historyLabel(row)).toBe("Hoàn lại điểm");
     expect(signedPoints(row)).toBe("+200");
   });
 
   it("gives no sign to a reversal that doesn't say what it undid", () => {
     const row = tx({ transactionType: "REVERSAL", metadata: null });
     expect(direction(row)).toBeNull();
-    expect(historyLabel(row)).toBe("Reversed");
+    expect(historyLabel(row)).toBe("Đảo giao dịch");
     expect(signedPoints(row)).toBe("400");
   });
 

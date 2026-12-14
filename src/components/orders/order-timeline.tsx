@@ -20,50 +20,50 @@ function steps(order: OrderView): Step[] {
   const { earn } = order;
 
   const paidStep: Step = {
-    label: "Paid",
+    label: "Đã thanh toán",
     state: paid ? "done" : order.status === "payment_failed" ? "failed" : order.status === "awaiting_payment" ? "current" : "todo",
-    detail: order.status === "payment_failed" ? "The payment did not go through." : undefined,
+    detail: order.status === "payment_failed" ? "Thanh toán không thành công." : undefined,
   };
 
-  const estimate = earn.estimatedPoints != null ? `About ${formatPoints(earn.estimatedPoints)} points` : undefined;
+  const estimate = earn.estimatedPoints != null ? `Khoảng ${formatPoints(earn.estimatedPoints)} điểm` : undefined;
   let pendingStep: Step;
   let confirmedStep: Step;
   switch (earn.state) {
     case "skipped":
-      pendingStep = { label: "Points pending", state: "skipped", detail: "Nothing was paid, so there is nothing to earn on." };
-      confirmedStep = { label: "Points verified", state: "skipped" };
+      pendingStep = { label: "Điểm đang chờ", state: "skipped", detail: "Đơn không phát sinh thanh toán nên không có điểm." };
+      confirmedStep = { label: "Điểm đã xác nhận", state: "skipped" };
       break;
     case "checking":
-      pendingStep = { label: "Points pending", state: "current", detail: "Checking the points for this order…" };
-      confirmedStep = { label: "Points verified", state: "todo" };
+      pendingStep = { label: "Điểm đang chờ", state: "current", detail: "Đang kiểm tra điểm của đơn này…" };
+      confirmedStep = { label: "Điểm đã xác nhận", state: "todo" };
       break;
     case "pending":
-      pendingStep = { label: "Points pending", state: "current", detail: estimate };
-      confirmedStep = { label: "Points verified", state: "todo" };
+      pendingStep = { label: "Điểm đang chờ", state: "current", detail: estimate };
+      confirmedStep = { label: "Điểm đã xác nhận", state: "todo" };
       break;
     case "confirmed":
     case "reversed":
-      pendingStep = { label: "Points pending", state: "done", detail: estimate };
+      pendingStep = { label: "Điểm đang chờ", state: "done", detail: estimate };
       confirmedStep = {
-        label: earn.state === "reversed" ? "Points reversed" : "Points verified",
+        label: earn.state === "reversed" ? "Điểm đã thu hồi" : "Điểm đã xác nhận",
         state: "done",
         detail:
           earn.points != null
-            ? `${earn.state === "reversed" ? "−" : "+"}${formatPoints(earn.points)} points`
+            ? `${earn.state === "reversed" ? "−" : "+"}${formatPoints(earn.points)} điểm`
             : undefined,
         positive: earn.state === "confirmed",
       };
       break;
     case "failed":
-      pendingStep = { label: "Points pending", state: "failed", detail: "No points were earned." };
-      confirmedStep = { label: "Points verified", state: "todo" };
+      pendingStep = { label: "Điểm đang chờ", state: "failed", detail: "Không có điểm được cộng." };
+      confirmedStep = { label: "Điểm đã xác nhận", state: "todo" };
       break;
     default:
-      pendingStep = { label: "Points pending", state: "todo" };
-      confirmedStep = { label: "Points verified", state: "todo" };
+      pendingStep = { label: "Điểm đang chờ", state: "todo" };
+      confirmedStep = { label: "Điểm đã xác nhận", state: "todo" };
   }
 
-  return [{ label: "Order placed", state: "done" }, paidStep, pendingStep, confirmedStep];
+  return [{ label: "Đã đặt hàng", state: "done" }, paidStep, pendingStep, confirmedStep];
 }
 
 /** Each step's round marker. */

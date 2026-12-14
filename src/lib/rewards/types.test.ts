@@ -4,14 +4,14 @@ import { describeDiscount, hasStarted, orderCatalog, type CatalogVoucher } from 
 
 describe("describeDiscount", () => {
   it("shows a percent without trailing zeros", () => {
-    expect(describeDiscount("PERCENTAGE", "20.00")).toBe("20% off");
-    expect(describeDiscount("PERCENTAGE", "12.50")).toBe("12.5% off");
-    expect(describeDiscount("PERCENTAGE", "10")).toBe("10% off");
+    expect(describeDiscount("PERCENTAGE", "20.00")).toBe("Giảm 20%");
+    expect(describeDiscount("PERCENTAGE", "12.50")).toBe("Giảm 12.5%");
+    expect(describeDiscount("PERCENTAGE", "10")).toBe("Giảm 10%");
   });
 
   it("keeps amounts and free items as they were", () => {
-    expect(describeDiscount("FIXED_AMOUNT", "50000")).toMatch(/^50\.000 VND off$/);
-    expect(describeDiscount("FREE_ITEM", "Tote bag")).toBe("Free Tote bag");
+    expect(describeDiscount("FIXED_AMOUNT", "50000")).toMatch(/^Giảm 50\.000 VND$/);
+    expect(describeDiscount("FREE_ITEM", "Tote bag")).toBe("Tặng Tote bag");
     expect(describeDiscount("PERCENTAGE", null)).toBeNull();
   });
 });

@@ -40,14 +40,14 @@ describe("toLevelCard", () => {
 
   it("shows the level, its boost and how far the next level is", () => {
     expect(toLevelCard(answer())).toEqual({
-      level: { id: "l1", name: "Silver", boost: "1.5x points", setByStore: false, rank: null },
+      level: { id: "l1", name: "Silver", boost: "1.5x điểm", setByStore: false, rank: null },
       progress: {
-        total: "1.250 points",
+        total: "1.250 điểm",
         next: {
           name: "Gold",
-          boost: "2x points",
-          target: "5.000 points",
-          remaining: "3.750 points",
+          boost: "2x điểm",
+          target: "5.000 điểm",
+          remaining: "3.750 điểm",
           percent: 25,
         },
         window: null,
@@ -84,7 +84,7 @@ describe("toLevelCard", () => {
   it("says when the customer is at the highest level", () => {
     const base = answer();
     const card = toLevelCard(answer({ progress: { ...base.progress!, next: null } }));
-    expect(card?.progress).toMatchObject({ total: "1.250 points", next: null });
+    expect(card?.progress).toMatchObject({ total: "1.250 điểm", next: null });
   });
 
   it("shows no progress when levels are set by hand or by the store's own code", () => {
@@ -111,8 +111,8 @@ describe("toLevelCard", () => {
         },
       }),
     );
-    expect(card?.progress?.window).toBe("Purchases since 15 Jan 2026 count");
-    expect(card?.progress?.review).toBe("Level reviewed on 15 Jan 2027");
+    expect(card?.progress?.window).toBe("Tính các đơn từ 15 thg 1, 2026");
+    expect(card?.progress?.review).toBe("Xét lại hạng vào 15 thg 1, 2027");
   });
 
   it("keeps the bar between 0 and 100%", () => {
@@ -128,18 +128,18 @@ describe("toLevelCard", () => {
 
 describe("formatRuleAmount", () => {
   it("uses the rule's unit", () => {
-    expect(formatRuleAmount("POINTS_EARNED", 1_000)).toBe("1.000 points");
+    expect(formatRuleAmount("POINTS_EARNED", 1_000)).toBe("1.000 điểm");
     expect(formatRuleAmount("MONEY_SPENT", 1_500_000)).toMatch(/^1\.500\.000 VND$/);
-    expect(formatRuleAmount("PURCHASE_COUNT", 1)).toBe("1 order");
-    expect(formatRuleAmount("PURCHASE_COUNT", 3)).toBe("3 orders");
+    expect(formatRuleAmount("PURCHASE_COUNT", 1)).toBe("1 đơn hàng");
+    expect(formatRuleAmount("PURCHASE_COUNT", 3)).toBe("3 đơn hàng");
   });
 });
 
 describe("formatBoost", () => {
   it("shows extra points only above 1x", () => {
     expect(formatBoost(10_000)).toBeNull();
-    expect(formatBoost(12_500)).toBe("1.25x points");
-    expect(formatBoost(20_000)).toBe("2x points");
+    expect(formatBoost(12_500)).toBe("1.25x điểm");
+    expect(formatBoost(20_000)).toBe("2x điểm");
   });
 });
 

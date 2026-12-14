@@ -134,7 +134,7 @@ export function RedeemPanel({
     } else {
       setNotice({
         tone: "error",
-        title: "Something went wrong",
+        title: "Đã có lỗi xảy ra",
         body: error instanceof Error ? error.message : String(error),
       });
     }
@@ -161,8 +161,8 @@ export function RedeemPanel({
     setStep({ kind: "choose" });
     setNotice({
       tone: "info",
-      title: "No points were spent",
-      body: "You can pay the full amount. The reserved points return to your balance within 30 minutes.",
+      title: "Chưa trừ điểm nào",
+      body: "Bạn có thể thanh toán toàn bộ. Số điểm đã giữ sẽ về lại tài khoản trong vòng 30 phút.",
     });
     void fetchQuote();
   }
@@ -178,15 +178,15 @@ export function RedeemPanel({
         expireSession();
         setNotice({
           tone: "error",
-          title: "Session expired",
-          body: "Sign in again, then use your points.",
+          title: "Phiên đăng nhập đã hết hạn",
+          body: "Hãy đăng nhập lại rồi dùng điểm.",
         });
       } else if (error instanceof OctapAuthError && signingProblem(error.code)) {
         setNotice({ tone: "error", ...signingProblem(error.code)! });
       } else {
         setNotice({
           tone: "error",
-          title: "Could not approve on this device",
+          title: "Không xác nhận được trên thiết bị này",
           body: error instanceof Error ? error.message : String(error),
         });
       }
@@ -219,18 +219,18 @@ export function RedeemPanel({
   return (
     <section
       aria-labelledby="use-points"
-      className="flex flex-col gap-3 rounded-xl border bg-muted/30 p-4"
+      className="flex flex-col gap-4 border bg-background p-5"
     >
       <div className="flex items-center justify-between gap-2">
         <h3
           id="use-points"
-          className="flex items-center gap-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+          className="flex items-center gap-2 font-heading text-lg font-bold"
         >
-          <Coins className="size-4 text-amber-600" aria-hidden />
-          Use points
+          <Coins className="size-5" strokeWidth={1.6} aria-hidden />
+          Dùng điểm
         </h3>
         <span className="text-xs text-muted-foreground tabular-nums">
-          {formatPoints(quote.confirmedBalance)} pts available · 1 pt ={" "}
+          Có {formatPoints(quote.confirmedBalance)} điểm · 1 điểm ={" "}
           {formatVnd(quote.pointValueMinor)}
         </span>
       </div>
@@ -248,26 +248,26 @@ export function RedeemPanel({
           className="flex items-center gap-2 text-sm text-muted-foreground"
         >
           <Loader2 className="size-4 animate-spin" aria-hidden />
-          Checking your points approval… Payment waits until it is confirmed.
+          Đang kiểm tra xác nhận dùng điểm… Thanh toán sẽ chờ đến khi xác nhận xong.
         </p>
       ) : step.kind === "approve" || step.kind === "signing" ? (
-        <div className="flex flex-col gap-3 rounded-md bg-muted/60 p-3">
+        <div className="flex flex-col gap-3 bg-muted p-4">
           <p className="flex items-start gap-2 text-sm">
             <ShieldCheck
               className="mt-0.5 size-4 shrink-0 text-emerald-600"
               aria-hidden
             />
             <span>
-              Approve spending{" "}
+              Xác nhận dùng{" "}
               <strong className="tabular-nums">
                 {formatPoints(step.reservation.pointsAmount)}
               </strong>{" "}
-              points for{" "}
+              điểm để giảm{" "}
               <strong className="tabular-nums">
                 {formatVnd(step.reservation.discountMinor)}
               </strong>{" "}
-              off this order. Your account signs it on this device; the store
-              can&apos;t spend your points without it.
+              cho đơn này. Tài khoản của bạn ký xác nhận ngay trên thiết bị này; cửa hàng
+              không thể tự trừ điểm nếu thiếu chữ ký.
             </span>
           </p>
           <div className="flex gap-2">
@@ -278,25 +278,25 @@ export function RedeemPanel({
               {step.kind === "signing" && (
                 <Loader2 className="animate-spin" aria-hidden />
               )}
-              {step.kind === "signing" ? "Approving…" : "Approve"}
+              {step.kind === "signing" ? "Đang xác nhận…" : "Xác nhận"}
             </Button>
             <Button
               variant="outline"
               onClick={decline}
               disabled={step.kind === "signing"}
             >
-              Cancel
+              Huỷ
             </Button>
           </div>
         </div>
       ) : !quote.creditAccountOpen ? (
         <p className="text-sm text-muted-foreground">
-          Your points account opens with your first earn. Place an order to
-          earn, then use points next time.
+          Tài khoản điểm được mở sau lần tích điểm đầu tiên. Hãy hoàn tất một đơn hàng để
+          tích điểm, rồi dùng điểm ở lần mua sau.
         </p>
       ) : quote.maxPoints < 1 ? (
         <p className="text-sm text-muted-foreground">
-          You have no confirmed points to use yet.
+          Bạn chưa có điểm đã xác nhận để dùng.
         </p>
       ) : (
         <div className="flex flex-col gap-3">
@@ -306,14 +306,14 @@ export function RedeemPanel({
             step={1}
             value={[points]}
             onValueChange={([value]) => setPoints(value ?? 0)}
-            aria-label="Points to use"
+            aria-label="Số điểm muốn dùng"
             disabled={busy}
           />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm tabular-nums">
-              Exchanging {formatPoints(points)}
-              {" pts for "}
-              {formatVnd(discount)} off
+              Dùng {formatPoints(points)}
+              {" điểm, giảm "}
+              {formatVnd(discount)}
             </span>
             <div className="flex gap-2">
               <Button
@@ -322,7 +322,7 @@ export function RedeemPanel({
                 onClick={() => setPoints(quote.maxPoints)}
                 disabled={busy}
               >
-                Max
+                Tối đa
               </Button>
               <Button
                 size="sm"
@@ -332,15 +332,15 @@ export function RedeemPanel({
                 {step.kind === "reserving" && (
                   <Loader2 className="animate-spin" aria-hidden />
                 )}
-                Use {formatPoints(points)} points
+                Dùng {formatPoints(points)} điểm
               </Button>
             </div>
           </div>
           {quote.heldPoints != null && (
             <p className="text-xs text-muted-foreground">
-              {formatPoints(quote.heldPoints)} points are held by an approval
-              you didn&apos;t finish. Choose the same amount to continue it;
-              otherwise they return to your balance within 30 minutes.
+              {formatPoints(quote.heldPoints)} điểm đang được giữ bởi một lần xác nhận
+              chưa hoàn tất. Chọn đúng số điểm đó để tiếp tục; nếu không, điểm sẽ
+              về lại tài khoản trong vòng 30 phút.
             </p>
           )}
         </div>
@@ -352,16 +352,16 @@ export function RedeemPanel({
 function titleFor(code: RedeemErrorCode | undefined): string {
   switch (code) {
     case "not_enough_points":
-      return "Not enough confirmed points";
+      return "Không đủ điểm đã xác nhận";
     case "no_credit_account":
-      return "No points account yet";
+      return "Chưa có tài khoản điểm";
     case "reservation_expired":
-      return "The approval expired";
+      return "Lần xác nhận đã hết hạn";
     case "license":
-      return "Points are unavailable";
+      return "Hiện không dùng được điểm";
     case "redeem_failed":
-      return "The points were not spent";
+      return "Điểm chưa bị trừ";
     default:
-      return "Could not use points";
+      return "Không dùng được điểm";
   }
 }

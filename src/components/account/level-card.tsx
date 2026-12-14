@@ -20,24 +20,24 @@ export function LevelCard({ card }: { card: LevelCardData }) {
   const tier = TIER_STYLE[level ? tierOf(level.name) : "plain"];
   const nextTier = next ? TIER_STYLE[tierOf(next.name)] : null;
   return (
-    <section className={cn("flex flex-col gap-4 rounded-xl border p-5", tier.card)} aria-labelledby="level-title">
+    <section className={cn("flex flex-col gap-4 border p-5", tier.card)} aria-labelledby="level-title">
       <div className="flex flex-wrap items-center gap-4">
         <TierBadge tier={level ? tierOf(level.name) : "plain"} className="size-12 [&_svg]:size-6" />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-sm text-muted-foreground">Membership level</span>
+          <span className="text-sm text-muted-foreground">Hạng thành viên</span>
           <h2 id="level-title" className={cn("font-heading text-2xl font-bold tracking-tight", tier.name)}>
             {level?.name ?? (card.updating ? "Đang cập nhật…" : "Chưa có hạng")}
           </h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {level?.setByStore && <Chip className="bg-muted text-muted-foreground">Set by the store</Chip>}
+          {level?.setByStore && <Chip className="bg-muted text-muted-foreground">Do cửa hàng đặt</Chip>}
           {level?.boost && <Chip className={tier.chip}>{level.boost}</Chip>}
         </div>
       </div>
 
       {card.updating && (
         <p className="text-sm text-muted-foreground" role="status">
-          Your latest points reach a new level. OctaP is moving you up, which takes a few seconds.
+          Điểm mới nhất đã đủ lên hạng. OctaP đang nâng hạng cho bạn, mất vài giây.
         </p>
       )}
 
@@ -47,7 +47,7 @@ export function LevelCard({ card }: { card: LevelCardData }) {
             <>
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
                 <span>
-                  <span className="font-semibold">{next.remaining}</span> more to reach{" "}
+                  <span className="font-semibold">{next.remaining}</span> nữa để lên{" "}
                   <span className={cn("font-semibold", nextTier.name)}>{next.name}</span>
                   {next.boost && <span className="text-muted-foreground"> ({next.boost})</span>}
                 </span>
@@ -71,7 +71,7 @@ export function LevelCard({ card }: { card: LevelCardData }) {
             </>
           ) : (
             <p className="text-sm">
-              You&apos;re at the highest level, with <span className="font-semibold">{progress.total}</span> so far.
+              Bạn đang ở hạng cao nhất, đã đạt <span className="font-semibold">{progress.total}</span>.
             </p>
           )}
           {(progress.window || progress.review) && (

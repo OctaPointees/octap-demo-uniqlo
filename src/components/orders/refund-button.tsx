@@ -34,7 +34,7 @@ export function RefundButton({ orderId, status, onRefunded }: RefundButtonProps)
   async function refund() {
     if (
       !window.confirm(
-        "Refund this order? The points it earned will be taken back, and any vouchers used on it given back as new ones.",
+        "Hoàn tiền đơn này? Điểm đã cộng sẽ bị thu hồi, và voucher đã dùng sẽ được trả lại thành voucher mới.",
       )
     )
       return;
@@ -59,9 +59,9 @@ export function RefundButton({ orderId, status, onRefunded }: RefundButtonProps)
 
   return (
     <div className="flex flex-col items-end gap-2">
-      <Button variant="outline" size="lg" className="h-10 rounded-lg" onClick={() => void refund()} disabled={pending}>
+      <Button variant="outline" size="lg" className="h-10" onClick={() => void refund()} disabled={pending}>
         {pending ? <Loader2 className="animate-spin" aria-hidden /> : <Undo2 aria-hidden />}
-        Refund order
+        Hoàn tiền
       </Button>
       {message && (
         <p role={message.tone === "error" ? "alert" : "status"} className={message.tone === "error" ? "text-sm text-destructive" : "text-sm text-muted-foreground"}>
@@ -74,11 +74,10 @@ export function RefundButton({ orderId, status, onRefunded }: RefundButtonProps)
 
 /** What the refund did, for the line under the button. */
 function refundMessage(result: RefundResponse): string {
-  if (result.alreadyRefunded) return "This order was already refunded.";
+  if (result.alreadyRefunded) return "Đơn này đã được hoàn tiền.";
   const { returned, notReturned } = result.vouchers;
-  const plural = (n: number) => (n === 1 ? "voucher" : "vouchers");
-  const parts = ["Order refunded. Points were taken back."];
-  if (returned > 0) parts.push(`${returned} ${plural(returned)} given back as new ones.`);
-  if (notReturned > 0) parts.push(`${notReturned} ${plural(notReturned)} couldn't be given back.`);
+    const parts = ["Đã hoàn tiền. Điểm đã được thu hồi."];
+  if (returned > 0) parts.push(`${returned} voucher được trả lại thành voucher mới.`);
+  if (notReturned > 0) parts.push(`${notReturned} voucher không trả lại được.`);
   return parts.join(" ");
 }

@@ -18,7 +18,13 @@ import { cn } from "cn";
 import { direction, historyLabel, signedPoints } from "@/lib/history";
 import { formatPoints } from "@/lib/points";
 
-const dateTime = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
+const dateTime = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short" });
+
+const TX_STATUS: Record<string, string> = {
+  CONFIRMED: "Đã xác nhận",
+  PENDING: "Đang chờ",
+  FAILED: "Thất bại",
+};
 
 function statusTone(status: LoyaltyTransactionDto["status"]): PillTone {
   return status === "FAILED" ? "negative" : "neutral";
@@ -58,7 +64,7 @@ function StatCard({
   note?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3 rounded-xl border bg-card p-5">
+    <div className="flex flex-col gap-3 border bg-card p-5">
       <div className="flex min-h-6 items-center justify-between gap-2">
         <span className="text-sm text-muted-foreground">{label}</span>
         {badge}
@@ -144,13 +150,13 @@ export function AccountView() {
 
         <MyVouchers />
 
-        <section className="overflow-hidden rounded-xl border bg-card" aria-labelledby="history-title">
+        <section className="overflow-hidden border bg-card" aria-labelledby="history-title">
           <header className="flex items-center justify-between gap-4 border-b px-5 py-4">
             <div>
-              <h2 id="history-title" className="font-heading text-lg font-semibold">
+              <h2 id="history-title" className="font-heading text-xl font-bold">
                 Lịch sử
               </h2>
-              <p className="text-xs text-muted-foreground">Your latest 20 transactions</p>
+              <p className="text-xs text-muted-foreground">20 giao dịch gần nhất</p>
             </div>
             <Button variant="outline" size="sm" onClick={() => void refresh()} disabled={loading}>
               <RefreshCw className={loading ? "animate-spin" : undefined} aria-hidden />
@@ -158,7 +164,7 @@ export function AccountView() {
             </Button>
           </header>
           {me.transactions.length === 0 ? (
-            <p className="px-5 py-6 text-sm text-muted-foreground">No transactions yet. Your first order earns points.</p>
+            <p className="px-5 py-6 text-sm text-muted-foreground">Chưa có giao dịch nào. Đơn hàng đầu tiên sẽ giúp bạn tích điểm.</p>
           ) : (
             <ul className="divide-y">
               {me.transactions.map((tx) => {
@@ -189,7 +195,7 @@ export function AccountView() {
                       </span>
                     </div>
                     <StatusPill tone={statusTone(tx.status)} dot={false} className="tracking-wide">
-                      {tx.status}
+                      {TX_STATUS[tx.status] ?? tx.status}
                     </StatusPill>
                     <span
                       className={cn(

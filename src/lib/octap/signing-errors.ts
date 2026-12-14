@@ -5,13 +5,13 @@
 export function signingProblem(code: string): { title: string; body: string } | null {
   if (code === "signing-refused")
     return {
-      title: "OctaP didn't approve this step",
-      body: "It wasn't prepared for this store. Reload the page and try again.",
+      title: "OctaP chưa chấp nhận bước này",
+      body: "Yêu cầu không được tạo cho cửa hàng này. Hãy tải lại trang và thử lại.",
     };
   if (code === "signer-unavailable")
     return {
-      title: "Approving isn't available right now",
-      body: "OctaP didn't answer. Reload the page and try again.",
+      title: "Hiện chưa thể xác nhận",
+      body: "OctaP không phản hồi. Hãy tải lại trang và thử lại.",
     };
   return null;
 }

@@ -53,7 +53,7 @@ export function useClaim(voucherId: string) {
           await auth.signAndFinalize(reserved);
         } catch (error) {
           if (error instanceof OctapAuthError && SIGN_IN_AGAIN.has(error.code)) {
-            setStep({ kind: "error", message: "Your session ended. Sign in again, then claim again." });
+            setStep({ kind: "error", message: "Phiên đăng nhập đã kết thúc. Hãy đăng nhập lại rồi đổi lại." });
             return false;
           }
           const problem = error instanceof OctapAuthError ? signingProblem(error.code) : null;
@@ -62,7 +62,7 @@ export function useClaim(voucherId: string) {
             return false;
           }
           if (error instanceof OctapAuthError && error.code === "wrong-account") {
-            setStep({ kind: "error", message: "This claim belongs to a different account." });
+            setStep({ kind: "error", message: "Lượt đổi này thuộc về tài khoản khác." });
             return false;
           }
           // Any other failure may still have landed (outcome-unknown) or never left: read the
@@ -76,7 +76,7 @@ export function useClaim(voucherId: string) {
         if (!settled || settled.status === "RESERVED") {
           setStep({
             kind: "pending",
-            message: "Not confirmed yet. Press Claim again to finish it: you won't be charged twice.",
+            message: "Chưa xác nhận xong. Bấm Đổi ngay lần nữa để hoàn tất: bạn sẽ không bị trừ điểm hai lần.",
           });
           return false;
         }
@@ -88,7 +88,7 @@ export function useClaim(voucherId: string) {
         return true;
       }
       if (reserved.status === "CANCELLED")
-        setStep({ kind: "error", message: "The claim was cancelled and no points were taken. You can try again." });
+        setStep({ kind: "error", message: "Lượt đổi đã bị huỷ và không trừ điểm. Bạn có thể thử lại." });
       else setStep({ kind: "error", message: `The claim ended as ${reserved.status}.` });
       return false;
     } catch (error) {

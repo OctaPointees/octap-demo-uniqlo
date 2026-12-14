@@ -8,7 +8,7 @@ import { getVnpayEnv } from "@/lib/env";
 import { formatVnd } from "@/lib/money";
 import { readResult, verifySignature, vnpParams } from "@/lib/payments/vnpay-sign";
 
-export const metadata: Metadata = { title: "Payment result | Thread & Co." };
+export const metadata: Metadata = { title: "Kết quả thanh toán | Thread & Co." };
 export const dynamic = "force-dynamic";
 
 type View = { tone: "ok" | "failed" | "unknown"; title: string; body: string };
@@ -32,22 +32,22 @@ export default async function VnpayReturnPage({ searchParams }: PageProps<"/paym
   if (!valid) {
     view = {
       tone: "unknown",
-      title: "We couldn't check this payment result",
-      body: "Your order page shows what the store actually received from VNPay.",
+      title: "Không kiểm tra được kết quả thanh toán",
+      body: "Trang đơn hàng hiển thị đúng những gì cửa hàng nhận được từ VNPay.",
     };
   } else if (result.success) {
     view = {
       tone: "ok",
-      title: "Payment received",
-      body: "Your order is confirmed once VNPay notifies the store, and your points are earned then. This usually takes a few seconds.",
+      title: "Đã nhận thanh toán",
+      body: "Đơn hàng được xác nhận khi VNPay báo cho cửa hàng, và điểm được cộng lúc đó. Thường chỉ mất vài giây.",
     };
   } else if (result.responseCode === "24") {
-    view = { tone: "failed", title: "Payment cancelled", body: "You cancelled at VNPay, so nothing was charged and no points were earned." };
+    view = { tone: "failed", title: "Đã huỷ thanh toán", body: "Bạn đã huỷ ở VNPay nên không bị trừ tiền và không có điểm được cộng." };
   } else {
     view = {
       tone: "failed",
-      title: "Payment didn't go through",
-      body: `VNPay answered code ${result.responseCode ?? "unknown"}. Nothing was charged and no points were earned.`,
+      title: "Thanh toán không thành công",
+      body: `VNPay trả về mã ${result.responseCode ?? "không rõ"}. Bạn không bị trừ tiền và không có điểm được cộng.`,
     };
   }
 
@@ -60,7 +60,7 @@ export default async function VnpayReturnPage({ searchParams }: PageProps<"/paym
         : "text-muted-foreground";
 
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-col gap-6 py-8">
+    <div className="mx-auto flex w-full max-w-lg flex-col gap-6 px-4 py-12">
       <Card>
         <CardHeader>
           <Icon className={`size-8 ${iconClass}`} aria-hidden />
@@ -69,11 +69,11 @@ export default async function VnpayReturnPage({ searchParams }: PageProps<"/paym
         </CardHeader>
         {valid && result.amountMinor !== null && (
           <CardContent className="text-sm text-muted-foreground">
-            Amount <span className="font-medium text-foreground tabular-nums">{formatVnd(result.amountMinor)}</span>
+            Số tiền <span className="font-medium text-foreground tabular-nums">{formatVnd(result.amountMinor)}</span>
             {result.transactionNo && result.transactionNo !== "0" && (
               <>
                 {" "}
-                · VNPay ref <code className="font-mono">{result.transactionNo}</code>
+                · Mã VNPay <code className="font-mono">{result.transactionNo}</code>
               </>
             )}
           </CardContent>
@@ -81,11 +81,11 @@ export default async function VnpayReturnPage({ searchParams }: PageProps<"/paym
         <CardFooter>
           {result.orderId ? (
             <Button asChild>
-              <Link href={`/orders/${result.orderId}`}>View your order</Link>
+              <Link href={`/orders/${result.orderId}`}>Xem đơn hàng</Link>
             </Button>
           ) : (
             <Button asChild variant="outline">
-              <Link href="/">Back to the shop</Link>
+              <Link href="/">Về cửa hàng</Link>
             </Button>
           )}
         </CardFooter>

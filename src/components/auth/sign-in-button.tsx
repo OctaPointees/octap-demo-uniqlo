@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 function messageFor(error: unknown): string | null {
   if (error instanceof OctapAuthError) {
     if (error.code === "sign-in-canceled") return null;
-    if (error.code === "popup-blocked") return "Your browser blocked the sign-in window. Allow pop-ups and try again.";
+    if (error.code === "popup-blocked") return "Trình duyệt đã chặn cửa sổ đăng nhập. Hãy cho phép pop-up rồi thử lại.";
     return error.message;
   }
   return error instanceof Error ? error.message : String(error);

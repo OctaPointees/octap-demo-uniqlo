@@ -47,13 +47,13 @@ export function EarnEstimateCard({ order }: { order: OrderView }) {
   return (
     <section
       aria-labelledby="earn-estimate"
-      className="flex flex-col gap-3 overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-accent via-card to-card p-6"
+      className="flex flex-col gap-3 overflow-hidden border-l-4 border-primary bg-muted p-6"
     >
       <h2
         id="earn-estimate"
-        className="flex items-center gap-2 text-xs font-semibold tracking-wide text-accent-foreground uppercase"
+        className="flex items-center gap-2 font-heading text-lg font-bold"
       >
-        <Sparkles className="size-4" aria-hidden /> Points you&apos;ll earn
+        <Sparkles className="size-5 text-primary" aria-hidden /> Điểm bạn sẽ nhận
       </h2>
 
       {!rate.data || points === null ? (
@@ -64,44 +64,44 @@ export function EarnEstimateCard({ order }: { order: OrderView }) {
             <span className="font-heading text-4xl font-bold tracking-tight tabular-nums">
               +{formatPoints(points)}
             </span>
-            <span className="text-muted-foreground">points</span>
+            <span className="text-muted-foreground">điểm</span>
           </p>
           <p className="text-sm text-muted-foreground">
             {points === 0 ? (
-              "Discounts cover the whole goods total, so this order earns no points."
+              "Giảm giá đã trừ hết tiền hàng nên đơn này không được cộng điểm."
             ) : (
               <>
-                About {formatEarnPercent(rate.data.earnBps)} of{" "}
+                Khoảng {formatEarnPercent(rate.data.earnBps)} của{" "}
                 <span className="font-medium text-foreground tabular-nums">{formatVnd(order.totalPaidMinor)}</span>
-                {discounted ? ", the goods total after discounts" : ", the goods total"}. Shipping earns none. They
-                arrive once the payment succeeds.
+                {discounted ? " (tiền hàng sau giảm giá)" : " (tiền hàng)"}. Phí giao hàng không tích điểm. Điểm được
+                cộng khi thanh toán thành công.
               </>
             )}
           </p>
           {(rate.data.campaign || level) && points > 0 && (
             <div className="flex flex-wrap items-center gap-2 text-xs">
               {rate.data.campaign && (
-                <span className="rounded-full bg-accent px-2.5 py-0.5 font-medium text-accent-foreground">
+                <span className="bg-primary px-2.5 py-0.5 font-semibold text-white">
                   {formatMultiplier(rate.data.campaign.multiplierBps)} {rate.data.campaign.name}
                 </span>
               )}
               {level && (
-                <span className="rounded-full bg-accent px-2.5 py-0.5 font-medium text-accent-foreground">
-                  {formatMultiplier(level.multiplierBps)} {level.name} level
+                <span className="bg-black px-2.5 py-0.5 font-semibold text-white">
+                  {formatMultiplier(level.multiplierBps)} hạng {level.name}
                 </span>
               )}
               {rate.data.campaign && level && multiplier !== null && (
                 <span className="text-muted-foreground">
-                  {formatMultiplier(multiplier)} in all
-                  {multiplier === MAX_MULTIPLIER_BPS && ", the most an earn gets"}
+                  tổng {formatMultiplier(multiplier)}
+                  {multiplier === MAX_MULTIPLIER_BPS && ", mức cao nhất"}
                 </span>
               )}
             </div>
           )}
           {discounted && points > 0 && (
             <p className="text-xs text-muted-foreground">
-              Pay the full {formatVnd(order.subtotalMinor)} to earn{" "}
-              {formatPoints(estimateEarn(order.subtotalMinor, rate.data, level))} instead.
+              Thanh toán đủ {formatVnd(order.subtotalMinor)} để nhận{" "}
+              {formatPoints(estimateEarn(order.subtotalMinor, rate.data, level))} điểm.
             </p>
           )}
         </>

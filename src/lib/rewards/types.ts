@@ -81,16 +81,16 @@ export type RewardsErrorCode =
 /** Human text for a discount, e.g. "10% off", "12.5% off" or "50.000 ₫ off". */
 export function describeDiscount(type: string | null, value: string | null): string | null {
   if (!type) return null;
-  if (type === "FREE_ITEM") return value ? `Free ${value}` : "Free item";
+  if (type === "FREE_ITEM") return value ? `Tặng ${value}` : "Tặng quà";
   if (!value) return null;
   if (type === "PERCENTAGE") {
     // OctaP sends a decimal string ("20.00"); show it without trailing zeros
     const percent = Number(value);
-    return Number.isFinite(percent) ? `${percent}% off` : `${value}% off`;
+    return Number.isFinite(percent) ? `Giảm ${percent}%` : `Giảm ${value}%`;
   }
   if (type === "FIXED_AMOUNT") {
     const amount = Number(value);
-    return Number.isSafeInteger(amount) ? `${formatVnd(amount)} off` : `${value} off`;
+    return Number.isSafeInteger(amount) ? `Giảm ${formatVnd(amount)}` : `Giảm ${value}`;
   }
   return null;
 }
