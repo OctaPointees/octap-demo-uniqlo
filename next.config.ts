@@ -5,7 +5,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // The product images are SVG drawings served as they are; Cloudflare Workers has no
   // built-in Next.js image optimizer without a paid Images binding.
-  images: { unoptimized: true },
+  images: { unoptimized: true, remotePatterns: [new URL("https://image.uniqlo.com/**")] },
   turbopack: {
     rules: {
       "*.css": {

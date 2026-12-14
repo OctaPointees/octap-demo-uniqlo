@@ -12,6 +12,18 @@ export const CATEGORIES = [
 
 export type CategoryId = (typeof CATEGORIES)[number]["id"];
 
+/** The NỮ / NAM menus. */
+export const GENDERS = [
+  { id: "women", label: "Nữ" },
+  { id: "men", label: "Nam" },
+] as const;
+
+export type GenderId = (typeof GENDERS)[number]["id"];
+
+export function genderLabel(id: string | null): string {
+  return GENDERS.find((g) => g.id === id)?.label ?? "Tất cả";
+}
+
 export const SORTS = [
   { id: "featured", label: "Featured" },
   { id: "price-asc", label: "Price: low to high" },
@@ -21,6 +33,7 @@ export const SORTS = [
 export type SortId = (typeof SORTS)[number]["id"];
 
 export interface CatalogFilters {
+  gender: GenderId | null;
   category: CategoryId | null;
   /** The name search, trimmed; empty means no search. */
   q: string;
@@ -36,19 +49,21 @@ export function parseFilters(params: Record<string, string | string[] | undefine
     return Array.isArray(value) ? value[0] : value;
   };
   const category = CATEGORIES.find((c) => c.id === one("category"))?.id ?? null;
+  const gender = GENDERS.find((g) => g.id === one("gender"))?.id ?? null;
   const sort = SORTS.find((s) => s.id === one("sort"))?.id ?? "featured";
   const q = (one("q") ?? "").trim().slice(0, MAX_QUERY);
-  return { category, q, sort };
+  return { gender, category, q, sort };
 }
 
-/** The URL for these filters, leaving out the defaults so a plain `/` stays plain. */
-export function filtersHref(filters: CatalogFilters): string {
+/** The URL for these filters, leaving out the defaults so a plain path stays plain. */
+export function filtersHref(filters: CatalogFilters, path = "/products"): string {
   const params = new URLSearchParams();
+  if (filters.gender) params.set("gender", filters.gender);
   if (filters.category) params.set("category", filters.category);
   if (filters.q) params.set("q", filters.q);
   if (filters.sort !== "featured") params.set("sort", filters.sort);
   const query = params.toString();
-  return query ? `/?${query}` : "/";
+  return query ? `${path}?${query}` : path;
 }
 
 export function categoryLabel(id: string): string {
@@ -61,19 +76,25 @@ export interface VariantView {
   color: string;
   colorHex: string;
   stock: number;
+  /** This colour's photo, when the catalogue has one. */
+  imageUrl: string | null;
 }
 
 export interface ProductSummary {
   id: string;
   slug: string;
   category: CategoryId;
+  gender: GenderId | null;
   name: string;
   priceMinor: number;
+  /** The price before a markdown, shown struck through; null when not on sale. */
+  compareAtMinor: number | null;
   imageUrl: string;
   /** False when every variant is sold out. */
   inStock: boolean;
   /** The colours on offer, for the swatches on a card. */
-  colors: { name: string; hex: string }[];
+  colors: { name: string; hex: string; imageUrl: string | null }[];
+  sizes: string[];
 }
 
 export interface ProductDetail extends ProductSummary {

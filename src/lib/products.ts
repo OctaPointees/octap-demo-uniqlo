@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { CatalogFilters, CategoryId, ProductDetail, ProductSummary } from "@/lib/catalog";
+import { compareSizes, type CatalogFilters, type CategoryId, type GenderId, type ProductDetail, type ProductSummary } from "@/lib/catalog";
 import { releaseStaleHolds } from "@/lib/orders/holds";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 
@@ -11,12 +11,15 @@ interface VariantRow {
   color_hex: string;
   stock: number;
   sort_order: number;
+  image_url: string | null;
 }
 
 interface ProductRow {
   id: string;
   slug: string;
   category: CategoryId;
+  gender: GenderId | null;
+  compare_at_minor: number | null;
   name: string;
   description: string;
   price_minor: number;
@@ -25,21 +28,25 @@ interface ProductRow {
 }
 
 const COLUMNS =
-  "id, slug, category, name, description, price_minor, image_url, product_variants(id, size, color, color_hex, stock, sort_order)";
+  "id, slug, category, gender, name, description, price_minor, compare_at_minor, image_url, product_variants(id, size, color, color_hex, stock, sort_order, image_url)";
 
 function summary(row: ProductRow): ProductSummary {
   const variants = [...row.product_variants].sort((a, b) => a.sort_order - b.sort_order);
-  const colors = new Map<string, string>();
-  for (const v of variants) if (!colors.has(v.color)) colors.set(v.color, v.color_hex);
+  const colors = new Map<string, { hex: string; imageUrl: string | null }>();
+  for (const v of variants) if (!colors.has(v.color)) colors.set(v.color, { hex: v.color_hex, imageUrl: v.image_url });
+  const sizes = [...new Set(variants.map((v) => v.size))].sort(compareSizes);
   return {
     id: row.id,
     slug: row.slug,
     category: row.category,
+    gender: row.gender,
     name: row.name,
     priceMinor: row.price_minor,
+    compareAtMinor: row.compare_at_minor,
     imageUrl: row.image_url,
     inStock: variants.some((v) => v.stock > 0),
-    colors: [...colors].map(([name, hex]) => ({ name, hex })),
+    colors: [...colors].map(([name, c]) => ({ name, hex: c.hex, imageUrl: c.imageUrl })),
+    sizes,
   };
 }
 
@@ -47,7 +54,8 @@ function summary(row: ProductRow): ProductSummary {
 export async function listProducts(filters: CatalogFilters): Promise<ProductSummary[]> {
   // stock held by checkouts nobody paid comes back before it is shown
   await releaseStaleHolds();
-  let query = getSupabaseAdmin().from("products").select(COLUMNS);
+  let query = getSupabaseAdmin().from("products").select(COLUMNS).eq("listed", true);
+  if (filters.gender) query = query.eq("gender", filters.gender);
   if (filters.category) query = query.eq("category", filters.category);
   // `%` and `_` are wildcards in ilike: escape them so a search matches the text typed
   if (filters.q) query = query.ilike("name", `%${filters.q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
@@ -76,6 +84,13 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
   return {
     ...summary(data),
     description: data.description,
-    variants: variants.map((v) => ({ id: v.id, size: v.size, color: v.color, colorHex: v.color_hex, stock: v.stock })),
+    variants: variants.map((v) => ({
+      id: v.id,
+      size: v.size,
+      color: v.color,
+      colorHex: v.color_hex,
+      stock: v.stock,
+      imageUrl: v.image_url,
+    })),
   };
 }

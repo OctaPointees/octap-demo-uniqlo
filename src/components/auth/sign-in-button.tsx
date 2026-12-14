@@ -1,7 +1,7 @@
 "use client";
 
 import { OctapAuthError } from "@octap/browser-sdk";
-import { LogIn } from "lucide-react";
+import { LogIn, UserRound } from "lucide-react";
 import { useState } from "react";
 
 import { useAuth } from "@/components/auth/auth-provider";
@@ -21,7 +21,8 @@ function messageFor(error: unknown): string | null {
  * customer in with Google and enrolls them in the store's organization. `signIn()` must
  * run inside the click handler, or the browser blocks the popup.
  */
-export function SignInButton({ size = "sm" }: { size?: "sm" | "default" }) {
+/** `icon`: the header's person icon; the default is a labelled button. */
+export function SignInButton({ size = "sm", variant = "button" }: { size?: "sm" | "default"; variant?: "button" | "icon" }) {
   const { auth } = useAuth();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,6 +40,21 @@ export function SignInButton({ size = "sm" }: { size?: "sm" | "default" }) {
     }
   }
 
+  if (variant === "icon")
+    return (
+      <button
+        type="button"
+        onClick={() => void signIn()}
+        disabled={!auth || pending}
+        className="relative flex size-9 items-center justify-center transition-opacity hover:opacity-60 disabled:opacity-40"
+        aria-label={pending ? "Đang đăng nhập…" : "Đăng nhập"}
+        title={error ?? "Đăng nhập"}
+      >
+        <UserRound className="size-[22px]" strokeWidth={1.6} aria-hidden />
+        {error && <span className="absolute top-1 right-1 size-2 rounded-full bg-primary" aria-hidden />}
+      </button>
+    );
+
   return (
     <div className="flex items-center gap-2">
       {error && (
@@ -48,7 +64,7 @@ export function SignInButton({ size = "sm" }: { size?: "sm" | "default" }) {
       )}
       <Button size={size} onClick={() => void signIn()} disabled={!auth || pending}>
         <LogIn aria-hidden />
-        {pending ? "Signing in…" : "Sign in"}
+        {pending ? "Đang đăng nhập…" : "Đăng nhập"}
       </Button>
     </div>
   );

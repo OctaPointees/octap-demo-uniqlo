@@ -43,14 +43,14 @@ function useHasStarted(voucher: CatalogVoucher): boolean {
 }
 
 const STEP_LABEL: Partial<Record<ClaimStep["kind"], string>> = {
-  reserving: "Reserving…",
-  signing: "Signing…",
-  confirming: "Verifying…",
+  reserving: "Đang giữ chỗ…",
+  signing: "Đang ký…",
+  confirming: "Đang xác minh…",
 };
 
 function validity(v: CatalogVoucher): string | null {
-  if (v.validForDays) return `Valid ${v.validForDays} days after you claim it`;
-  if (v.expiresAt) return `Valid until ${date.format(new Date(v.expiresAt))}`;
+  if (v.validForDays) return `Dùng trong ${v.validForDays} ngày sau khi đổi`;
+  if (v.expiresAt) return `Hạn dùng đến ${date.format(new Date(v.expiresAt))}`;
   return null;
 }
 
@@ -58,7 +58,7 @@ function validity(v: CatalogVoucher): string | null {
 const CLAIMED_MS = 3000;
 
 /** The footer button: full width and flush with the card's edges. */
-const FOOTER_BUTTON = "h-12 w-full rounded-none text-sm rounded-b-[1rem]";
+const FOOTER_BUTTON = "h-12 w-full rounded-none text-sm";
 
 /**
  * One catalog voucher with its claim button.
@@ -103,7 +103,7 @@ export function VoucherCard({
       data-voucher-id={voucher.id}
       data-scheduled={opens ? "" : undefined}
       // a scheduled voucher reads as not yet open: dashed edge, muted icon
-      className={cn("overflow-hidden rounded-[1rem]", opens && "border-dashed")}
+      className={cn("overflow-hidden rounded-none", opens && "border-dashed")}
     >
       <CardHeader>
         <div className="flex items-start justify-between gap-3">
@@ -120,7 +120,7 @@ export function VoucherCard({
               {formatPoints(voucher.pointsCost)}
             </span>
             <span className="text-xs text-muted-foreground">
-              {voucher.pointsCost === 0 ? "free" : "points"}
+              {voucher.pointsCost === 0 ? "miễn phí" : "điểm"}
             </span>
           </span>
         </div>
@@ -144,7 +144,7 @@ export function VoucherCard({
         {validity(voucher) && <span>{validity(voucher)}</span>}
         {voucher.perMemberLimit !== null && (
           <Badge variant={atLimit ? "destructive" : "outline"}>
-            Claimed: {held !== null ? `${held}` : "0"} /{" "}
+            Đã đổi: {held !== null ? `${held}` : "0"} /{" "}
             {voucher.perMemberLimit}
           </Badge>
         )}
@@ -174,12 +174,12 @@ export function VoucherCard({
             {busy && <Loader2 className="animate-spin" aria-hidden />}
             {claimed && <Check aria-hidden />}
             {claimed
-              ? "Claimed"
-              : (STEP_LABEL[step.kind] ?? (soldOut ? "Sold out" : "Claim"))}
+              ? "Đã đổi"
+              : (STEP_LABEL[step.kind] ?? (soldOut ? "Hết lượt" : "Đổi ngay"))}
           </Button>
         ) : (
           <Button variant="ghost" asChild className={FOOTER_BUTTON}>
-            <Link href="/account">Sign in to claim</Link>
+            <Link href="/account">Đăng nhập để đổi</Link>
           </Button>
         )}
         {/* Why a claim was refused or is still pending, and the code once it is the member's. */}

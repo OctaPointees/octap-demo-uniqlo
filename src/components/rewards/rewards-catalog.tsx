@@ -16,7 +16,7 @@ export function RewardsCatalog() {
   if (error) {
     return (
       <Alert variant="destructive">
-        <AlertTitle>Could not load vouchers</AlertTitle>
+        <AlertTitle>Không tải được voucher</AlertTitle>
         <AlertDescription>{error}</AlertDescription>
       </Alert>
     );

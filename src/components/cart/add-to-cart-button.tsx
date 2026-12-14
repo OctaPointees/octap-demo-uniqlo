@@ -32,16 +32,16 @@ export function AddToCartButton({ item, stock, qty = 1, onAdded, className }: Ad
   }, [added]);
 
   const label = !item
-    ? "Choose a size"
+    ? "Chọn kích cỡ"
     : stock === 0
-      ? "Sold out"
+      ? "Hết hàng"
       : full
         ? inCart >= limit
-          ? "Limit reached"
-          : `Only ${limit - inCart} more available`
+          ? "Đã đạt giới hạn"
+          : `Chỉ còn thêm được ${limit - inCart}`
         : added
-          ? "Added"
-          : "Add to cart";
+          ? "Đã thêm vào giỏ"
+          : "Thêm vào giỏ hàng";
 
   return (
     <Button
@@ -55,7 +55,7 @@ export function AddToCartButton({ item, stock, qty = 1, onAdded, className }: Ad
         setAdded(true);
         onAdded?.();
       }}
-      aria-label={item ? `Add ${item.name}, ${item.size}, ${item.color} to cart` : undefined}
+      aria-label={item ? `Thêm ${item.name}, ${item.size}, ${item.color} vào giỏ hàng` : undefined}
     >
       {added ? <Check aria-hidden /> : <ShoppingBag aria-hidden />}
       {label}

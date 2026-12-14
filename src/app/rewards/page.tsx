@@ -4,25 +4,19 @@ import { MyVouchers } from "@/components/rewards/my-vouchers";
 import { RewardsCatalog } from "@/components/rewards/rewards-catalog";
 import { missingServerEnv } from "@/lib/env";
 
-export const metadata = { title: "Vouchers | Thread & Co." };
+export const metadata = { title: "Ưu đãi | Thread & Co." };
 export const dynamic = "force-dynamic";
 
 export default function RewardsPage() {
   const missing = missingServerEnv();
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="mx-auto w-full max-w-[1200px] px-4 pt-8 sm:px-5 flex flex-col gap-8">
       <SessionExpiredNotice />
       <section className="flex flex-col gap-2">
-        <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-          Vouchers
-        </p>
-        <h1 className="font-heading text-3xl font-semibold tracking-tight">
-          Trade your points for vouchers.
-        </h1>
-        <p className="max-w-xl text-muted-foreground">
-          Points leave your balance only when you sign the claim on your own
-          device, and each voucher works once.
+        <h1 className="font-heading text-[40px] leading-none font-bold uppercase">Ưu đãi thành viên</h1>
+        <p className="max-w-2xl text-[#4a4a4a]">
+          Đổi điểm lấy voucher. Điểm chỉ bị trừ khi bạn ký xác nhận trên thiết bị của mình, và mỗi voucher dùng được một lần.
         </p>
       </section>
 

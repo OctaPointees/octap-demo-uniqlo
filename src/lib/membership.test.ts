@@ -129,7 +129,7 @@ describe("toLevelCard", () => {
 describe("formatRuleAmount", () => {
   it("uses the rule's unit", () => {
     expect(formatRuleAmount("POINTS_EARNED", 1_000)).toBe("1.000 points");
-    expect(formatRuleAmount("MONEY_SPENT", 1_500_000)).toMatch(/^1\.500\.000\s₫$/);
+    expect(formatRuleAmount("MONEY_SPENT", 1_500_000)).toMatch(/^1\.500\.000 VND$/);
     expect(formatRuleAmount("PURCHASE_COUNT", 1)).toBe("1 order");
     expect(formatRuleAmount("PURCHASE_COUNT", 3)).toBe("3 orders");
   });

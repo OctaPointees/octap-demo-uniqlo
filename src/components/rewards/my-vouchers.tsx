@@ -16,19 +16,19 @@ import { type MemberVoucher, type OwnershipStatus } from "@/lib/rewards/types";
 const date = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
 
 const STATUS: Record<OwnershipStatus, { label: string; tone: PillTone }> = {
-  AVAILABLE: { label: "Ready to use", tone: "positive" },
-  RESERVED: { label: "Verifying…", tone: "neutral" },
-  REDEEMED: { label: "Used", tone: "neutral" },
-  EXPIRED: { label: "Expired", tone: "negative" },
-  CANCELLED: { label: "Cancelled", tone: "neutral" },
+  AVAILABLE: { label: "Sẵn sàng dùng", tone: "positive" },
+  RESERVED: { label: "Đang xác minh…", tone: "neutral" },
+  REDEEMED: { label: "Đã dùng", tone: "neutral" },
+  EXPIRED: { label: "Hết hạn", tone: "negative" },
+  CANCELLED: { label: "Đã huỷ", tone: "neutral" },
 };
 
 function detail(v: MemberVoucher): string {
-  if (v.status === "REDEEMED" && v.redeemedAt) return `Used ${date.format(new Date(v.redeemedAt))}`;
-  if (v.status === "RESERVED") return "Your claim is being verified";
-  if (v.status === "CANCELLED") return "Cancelled, points returned";
-  if (v.expiresAt) return `${v.status === "EXPIRED" ? "Expired" : "Use by"} ${date.format(new Date(v.expiresAt))}`;
-  return `Claimed ${date.format(new Date(v.claimedAt))}`;
+  if (v.status === "REDEEMED" && v.redeemedAt) return `Đã dùng ${date.format(new Date(v.redeemedAt))}`;
+  if (v.status === "RESERVED") return "Đang xác minh lượt đổi";
+  if (v.status === "CANCELLED") return "Đã huỷ, điểm đã hoàn lại";
+  if (v.expiresAt) return `${v.status === "EXPIRED" ? "Hết hạn" : "Dùng trước"} ${date.format(new Date(v.expiresAt))}`;
+  return `Đổi ngày ${date.format(new Date(v.claimedAt))}`;
 }
 
 /** Copies a voucher's code, and says so for a moment. */
@@ -46,10 +46,10 @@ function CopyCode({ code }: { code: string }) {
       type="button"
       onClick={() => void navigator.clipboard.writeText(code).then(() => setCopied(true))}
       className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-      aria-label={`Copy code ${code}`}
+      aria-label={`Sao chép mã ${code}`}
     >
       {copied ? <Check className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
-      {copied ? "Copied" : "Copy"}
+      {copied ? "Đã chép" : "Chép mã"}
     </button>
   );
 }
@@ -68,7 +68,7 @@ export function MyVouchers() {
           <h2 id="my-vouchers-title" className="font-heading text-lg font-semibold">
             My vouchers
           </h2>
-          <p className="text-xs text-muted-foreground">Vouchers you bought with points</p>
+          <p className="text-xs text-muted-foreground">Voucher bạn đã đổi bằng điểm</p>
         </div>
         <Button variant="outline" size="sm" onClick={() => void reload()} disabled={loading}>
           <RefreshCw className={loading ? "animate-spin" : undefined} aria-hidden />
@@ -100,7 +100,7 @@ export function MyVouchers() {
                   {v.status === "AVAILABLE" && (
                     // used on an order at checkout, where its discount is applied
                     <Button size="sm" variant="outline" asChild>
-                      <Link href="/">Use at checkout</Link>
+                      <Link href="/">Dùng khi thanh toán</Link>
                     </Button>
                   )}
                 </>

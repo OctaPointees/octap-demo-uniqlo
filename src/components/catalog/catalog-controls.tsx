@@ -1,18 +1,31 @@
 "use client";
 
-import { Search, X } from "lucide-react";
+import { Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { cn } from "cn";
-import { CATEGORIES, filtersHref, SORTS, type CatalogFilters, type SortId } from "@/lib/catalog";
+import { CATEGORIES, filtersHref, type CatalogFilters, type SortId } from "@/lib/catalog";
+
+const SORT_LABELS: Record<SortId, string> = {
+  featured: "Nổi bật",
+  "price-asc": "Giá: thấp đến cao",
+  "price-desc": "Giá: cao đến thấp",
+};
 
 /**
- * The catalogue's filters. Every change is a new URL, so a filtered view can be shared or
- * reloaded, and the page renders it on the server.
+ * The listing's controls: a search within the list and the sort on one row, then the category chips.
+ * Every change is a new URL, so a filtered view can be shared or reloaded.
  */
-export function CatalogControls({ filters }: { filters: CatalogFilters }) {
+export function CatalogControls({
+  filters,
+  categories,
+}: {
+  filters: CatalogFilters;
+  /** The categories that have products in this listing. */
+  categories: readonly string[];
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [q, setQ] = useState(filters.q);
@@ -20,75 +33,62 @@ export function CatalogControls({ filters }: { filters: CatalogFilters }) {
   const go = (next: Partial<CatalogFilters>) =>
     startTransition(() => router.push(filtersHref({ ...filters, ...next }), { scroll: false }));
 
+  const chips = [{ id: null, label: "Tất cả" }, ...CATEGORIES.filter((c) => categories.includes(c.id))];
+
   return (
     <div className={cn("flex flex-col gap-4", pending && "opacity-70")}>
-      <nav aria-label="Categories" className="flex flex-wrap gap-2">
-        {[{ id: null, label: "All" }, ...CATEGORIES].map((category) => {
-          const active = filters.category === category.id;
-          return (
-            <Link
-              key={category.id ?? "all"}
-              href={filtersHref({ ...filters, category: category.id })}
-              scroll={false}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "border px-3 py-1.5 text-sm font-medium transition-colors",
-                active ? "border-foreground bg-foreground text-background" : "border-foreground/25 hover:border-foreground",
-              )}
-            >
-              {category.label}
-            </Link>
-          );
-        })}
-      </nav>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="flex flex-wrap items-center gap-3">
         <form
           role="search"
-          className="flex flex-1 items-center border border-foreground/25 focus-within:border-foreground"
+          className="flex h-10 min-w-0 flex-1 items-center gap-2 border border-input px-3"
           onSubmit={(event) => {
             event.preventDefault();
             go({ q: q.trim() });
           }}
         >
-          <Search className="ml-3 size-4 text-muted-foreground" aria-hidden />
+          <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           <input
-            type="search"
             value={q}
             onChange={(event) => setQ(event.target.value)}
-            placeholder="Search by name"
-            aria-label="Search by name"
-            maxLength={60}
-            className="h-10 flex-1 bg-transparent px-3 text-sm outline-none"
+            placeholder="Tìm kiếm trong danh mục sản phẩm"
+            aria-label="Tìm kiếm trong danh mục sản phẩm"
+            className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none"
           />
-          {filters.q && (
-            <button
-              type="button"
-              onClick={() => {
-                setQ("");
-                go({ q: "" });
-              }}
-              className="mr-2 p-1 text-muted-foreground hover:text-foreground"
-              aria-label="Clear the search"
-            >
-              <X className="size-4" aria-hidden />
-            </button>
-          )}
         </form>
-        <label className="flex items-center gap-2 text-sm">
-          <span className="text-muted-foreground">Sort</span>
+        <label className="flex items-center gap-2 font-heading text-sm font-semibold">
+          <span className="text-muted-foreground">Sắp xếp theo</span>
           <select
             value={filters.sort}
             onChange={(event) => go({ sort: event.target.value as SortId })}
-            className="h-10 border border-foreground/25 bg-transparent px-2 text-sm"
+            className="h-10 border border-input bg-background px-2 text-sm"
           >
-            {SORTS.map((sort) => (
-              <option key={sort.id} value={sort.id}>
-                {sort.label}
+            {(Object.keys(SORT_LABELS) as SortId[]).map((id) => (
+              <option key={id} value={id}>
+                {SORT_LABELS[id]}
               </option>
             ))}
           </select>
         </label>
       </div>
+      <nav aria-label="Loại sản phẩm" className="flex flex-wrap gap-2">
+        {chips.map((chip) => {
+          const active = filters.category === chip.id;
+          return (
+            <Link
+              key={chip.id ?? "all"}
+              href={filtersHref({ ...filters, category: chip.id })}
+              scroll={false}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "border px-4 py-2 font-heading text-[13px] font-semibold",
+                active ? "border-black bg-black text-white" : "border-input hover:border-black",
+              )}
+            >
+              {chip.label}
+            </Link>
+          );
+        })}
+      </nav>
     </div>
   );
 }

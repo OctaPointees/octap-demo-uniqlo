@@ -1,16 +1,25 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Barlow_Condensed, Barlow_Semi_Condensed, Geist_Mono } from "next/font/google";
 
 import { InspectorSlot } from "@/components/layout/slots";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Providers } from "@/components/providers";
 import { getPublicOctapEnv } from "@/lib/env";
 
 import "./globals.css";
 
-const geistSans = Geist({
+// Narrow faces with Vietnamese: the body in the semi-condensed cut, headings in the condensed one.
+const bodyFace = Barlow_Semi_Condensed({
   variable: "--font-sans",
   subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const headingFace = Barlow_Condensed({
+  variable: "--font-heading-face",
+  subsets: ["latin", "vietnamese"],
+  weight: ["500", "600", "700", "800"],
 });
 
 const geistMono = Geist_Mono({
@@ -35,19 +44,12 @@ export const dynamic = "force-dynamic";
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="vi" className={`${bodyFace.variable} ${headingFace.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <Providers octap={getPublicOctapEnv()}>
           <SiteHeader />
-          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">{children}</main>
-          <footer className="bg-ink text-white/70">
-            <div className="mx-auto flex w-full max-w-6xl flex-col gap-1 px-4 py-8 text-xs sm:flex-row sm:justify-between sm:px-6">
-              <span className="font-heading text-sm font-extrabold tracking-tight text-white uppercase">
-                Thread &amp; Co.
-              </span>
-              <span>A fictional store that demonstrates the OctaP loyalty API.</span>
-            </div>
-          </footer>
+          <main className="w-full flex-1">{children}</main>
+          <SiteFooter />
           <InspectorSlot />
         </Providers>
       </body>

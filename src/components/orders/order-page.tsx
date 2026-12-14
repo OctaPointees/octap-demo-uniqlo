@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api, ApiError } from "@/lib/api";
 import { formatVnd } from "@/lib/money";
+import { CheckoutSteps } from "@/components/checkout/checkout-view";
 import { STATUS_LABEL } from "@/lib/orders/labels";
 import type { OrderStatus, OrderView, PayResponse } from "@/lib/orders/types";
 import { signingProblem } from "@/lib/octap/signing-errors";
@@ -198,10 +199,10 @@ function SignedInOrder({ orderId }: { orderId: string }) {
       return (
         <div className="flex flex-col items-start gap-3">
           <h1 className="font-heading text-2xl font-semibold tracking-tight">
-            Order not found
+            Không tìm thấy đơn hàng
           </h1>
           <Button asChild variant="outline">
-            <Link href="/">Back to the shop</Link>
+            <Link href="/">Về cửa hàng</Link>
           </Button>
         </div>
       );
@@ -209,7 +210,7 @@ function SignedInOrder({ orderId }: { orderId: string }) {
     if (loadError) {
       return (
         <Alert variant="destructive" className="max-w-xl">
-          <AlertTitle>Could not load the order</AlertTitle>
+          <AlertTitle>Không tải được đơn hàng</AlertTitle>
           <AlertDescription>{loadError.message}</AlertDescription>
         </Alert>
       );
@@ -230,7 +231,7 @@ function SignedInOrder({ orderId }: { orderId: string }) {
         id="ship-to"
         className="flex items-center gap-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
       >
-        <Truck className="size-4" aria-hidden /> Ship to
+        <Truck className="size-4" aria-hidden /> Giao đến
       </h2>
       <p className="font-semibold">
         {order.shipping.recipientName} · {order.shipping.phone}
@@ -246,12 +247,12 @@ function SignedInOrder({ orderId }: { orderId: string }) {
           href="/orders"
           className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
         >
-          <ArrowLeft className="size-4" aria-hidden /> Back to orders
+          <ArrowLeft className="size-4" aria-hidden /> Đơn hàng của tôi
         </Link>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-heading text-4xl font-bold tracking-tight">
-              Order{" "}
+            <h1 className="font-heading text-4xl font-bold uppercase">
+              Đơn hàng{" "}
               <span className="font-mono text-3xl font-semibold text-muted-foreground">
                 {order.id.slice(0, 8)}
               </span>
@@ -260,6 +261,7 @@ function SignedInOrder({ orderId }: { orderId: string }) {
               {STATUS_LABEL[order.status]}
             </StatusPill>
           </div>
+          <CheckoutSteps current={order.status === "paid" || order.status === "refunded" ? 2 : 1} />
           <RefundButton
             orderId={order.id}
             status={order.status}
@@ -270,7 +272,7 @@ function SignedInOrder({ orderId }: { orderId: string }) {
 
       {actionError && (
         <Alert variant="destructive">
-          <AlertTitle>Something went wrong</AlertTitle>
+          <AlertTitle>Đã có lỗi xảy ra</AlertTitle>
           <AlertDescription>{actionError}</AlertDescription>
         </Alert>
       )}
@@ -280,10 +282,10 @@ function SignedInOrder({ orderId }: { orderId: string }) {
           <section className={PANEL} aria-labelledby="summary">
             <header className="border-b px-6 py-5">
               <h2 id="summary" className="font-heading text-xl font-semibold">
-                Summary
+                Tóm tắt đơn hàng
               </h2>
               <p className="text-sm text-muted-foreground">
-                Prices as the store charged them.
+                Giá theo hoá đơn của cửa hàng.
               </p>
             </header>
             <ul className="divide-y">
@@ -339,7 +341,7 @@ function SignedInOrder({ orderId }: { orderId: string }) {
             </ul>
             <dl className="flex flex-col gap-2 border-t bg-muted/40 px-6 py-5 text-sm">
               <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">Subtotal</dt>
+                <dt className="text-muted-foreground">Tổng tiền hàng</dt>
                 <dd className="tabular-nums">
                   {formatVnd(order.subtotalMinor)}
                 </dd>
@@ -350,16 +352,16 @@ function SignedInOrder({ orderId }: { orderId: string }) {
                     Voucher ({voucher.title})
                     {voucher.state === "selected" &&
                       order.status === "pending" &&
-                      " · used when you pay"}
+                      " · dùng khi thanh toán"}
                     {/* after a refund: whether it came back as a new voucher */}
                     {voucher.returnState === "returned" && (
                       <span className="block text-xs text-emerald-700 dark:text-emerald-400">
-                        Given back as a new voucher
+                        Đã hoàn lại thành voucher mới
                       </span>
                     )}
                     {voucher.returnState === "not_returned" && (
                       <span className="block text-xs">
-                        Not given back
+                        Không hoàn lại
                         {voucher.returnNote ? `: ${voucher.returnNote}` : ""}
                       </span>
                     )}
@@ -372,7 +374,7 @@ function SignedInOrder({ orderId }: { orderId: string }) {
               {order.discountMinor > 0 && (
                 <div className="flex justify-between gap-4">
                   <dt className="text-muted-foreground">
-                    Points ({formatPoints(order.pointsRedeemed)} pts)
+                    Điểm ({formatPoints(order.pointsRedeemed)} điểm)
                   </dt>
                   <dd className="text-emerald-700 tabular-nums dark:text-emerald-400">
                     −{formatVnd(order.discountMinor)}
@@ -382,7 +384,7 @@ function SignedInOrder({ orderId }: { orderId: string }) {
               {order.shippingMinor > 0 && (
                 <div className="flex justify-between gap-4">
                   <dt className="text-muted-foreground">
-                    Shipping (earns no points)
+                    Phí giao hàng (không tích điểm)
                   </dt>
                   <dd className="tabular-nums">
                     {formatVnd(order.shippingMinor)}
@@ -391,7 +393,7 @@ function SignedInOrder({ orderId }: { orderId: string }) {
               )}
               <div className="mt-2 flex items-baseline justify-between gap-4 border-t pt-4">
                 <dt className="text-base font-semibold">
-                  {settled ? "Paid" : "To pay"}
+                  {settled ? "Đã thanh toán" : "Cần thanh toán"}
                 </dt>
                 <dd className="text-2xl font-bold tabular-nums">
                   {formatVnd(order.chargeMinor)}
@@ -404,7 +406,7 @@ function SignedInOrder({ orderId }: { orderId: string }) {
           {order.earn.state === "none" && <EarnEstimateCard order={order} />}
 
           {canPay && (
-            <section className={`flex flex-col gap-4`} aria-label="Payment">
+            <section className={`flex flex-col gap-4`} aria-label="Thanh toán">
               {/* vouchers are chosen before points; chosen ones can be removed until Pay uses them */}
               {order.status === "pending" &&
                 (order.vouchers.some((v) => v.state === "selected") ||
@@ -432,7 +434,7 @@ function SignedInOrder({ orderId }: { orderId: string }) {
                 )}
               <Button
                 size="lg"
-                className="h-12 text-base"
+                className="h-14 font-heading text-lg font-bold uppercase"
                 onClick={() => void pay()}
                 disabled={paying || redeeming || usingVoucher}
               >
@@ -443,17 +445,17 @@ function SignedInOrder({ orderId }: { orderId: string }) {
                 )}
                 {paying
                   ? payStep === "signing"
-                    ? "Using your voucher…"
+                    ? "Đang dùng voucher…"
                     : payStep === "confirming"
-                      ? "Verifying voucher…"
-                      : "Paying…"
+                      ? "Đang xác minh voucher…"
+                      : "Đang thanh toán…"
                   : order.status === "awaiting_payment"
-                    ? "Resume payment"
-                    : `Pay ${formatVnd(order.chargeMinor)}`}
+                    ? "Tiếp tục thanh toán"
+                    : `Thanh toán ${formatVnd(order.chargeMinor)}`}
               </Button>
               {order.paymentProvider !== "vnpay" && (
                 <p className="text-center text-sm text-muted-foreground">
-                  Demo payment: no money moves.
+                  Thanh toán mô phỏng: không trừ tiền thật.
                 </p>
               )}
             </section>
@@ -461,7 +463,7 @@ function SignedInOrder({ orderId }: { orderId: string }) {
         </div>
 
         {/* on wide screens it stays in view, below the sticky site header, while the summary scrolls */}
-        <div className="flex flex-col gap-6 lg:sticky lg:top-28">
+        <div className="flex flex-col gap-6 lg:sticky lg:top-32">
           {shipTo}
 
           <section
@@ -470,11 +472,10 @@ function SignedInOrder({ orderId }: { orderId: string }) {
           >
             <header>
               <h2 id="progress" className="font-heading text-xl font-semibold">
-                Progress
+                Tiến trình
               </h2>
               <p className="text-sm text-muted-foreground">
-                Points are earned on the amount you paid, once the payment
-                succeeds.
+                Điểm được cộng theo số tiền đã trả, sau khi thanh toán thành công.
               </p>
             </header>
             <OrderTimeline order={order} />

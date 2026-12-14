@@ -1,161 +1,253 @@
 "use client";
 
-import { Minus, Plus } from "lucide-react";
+import { ChevronDown, Minus, Plus, RotateCcw, Store, Truck } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
 
 import { AddToCartButton } from "@/components/cart/add-to-cart-button";
 import { MAX_QTY_PER_PRODUCT, useCart } from "@/components/cart/cart-store";
+import { FavoriteButton } from "@/components/favorites/favorite-button";
 import { cn } from "cn";
-import { compareSizes, type ProductDetail } from "@/lib/catalog";
+import { compareSizes, genderLabel, type ProductDetail } from "@/lib/catalog";
 import { formatVnd } from "@/lib/money";
 
+const SERVICES = [
+  { icon: Truck, text: "Giao hàng phí cố định cho mọi đơn" },
+  { icon: Store, text: "Nhận tại cửa hàng (mô phỏng)" },
+  { icon: RotateCcw, text: "Đổi trả trong 30 ngày, điểm được hoàn theo chính sách" },
+];
+
+function Accordion({ title, children, open = false }: { title: string; children: React.ReactNode; open?: boolean }) {
+  return (
+    <details className="group border-b" open={open}>
+      <summary className="flex cursor-pointer list-none items-center justify-between py-4 font-heading text-lg font-bold">
+        {title}
+        <ChevronDown className="size-5 transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
+      <div className="pb-5 text-sm leading-relaxed text-[#4a4a4a]">{children}</div>
+    </details>
+  );
+}
+
 /**
- * Picks a colour, then a size, then how many, and adds that variant to the cart. Sold-out choices
- * stay visible. The price sits between the choices and the add button.
+ * The product page body: the photo of the chosen colour on the left; on the right the name, price,
+ * colour swatches (photos), size buttons, quantity, the red add button, services and details.
  */
 export function VariantPicker({ product }: { product: ProductDetail }) {
-  const colors = [...new Map(product.variants.map((v) => [v.color, v.colorHex]))].map(([name, hex]) => ({ name, hex }));
+  const colors = [
+    ...new Map(product.variants.map((v) => [v.color, { name: v.color, hex: v.colorHex, imageUrl: v.imageUrl }])).values(),
+  ];
   const firstInStock = product.variants.find((v) => v.stock > 0);
   const [color, setColor] = useState(firstInStock?.color ?? colors[0]?.name ?? "");
   const sizes = product.variants.filter((v) => v.color === color).sort((a, b) => compareSizes(a.size, b.size));
   const oneSize = sizes.length === 1;
   const [size, setSize] = useState<string | null>(oneSize ? sizes[0].size : null);
-
   const variant = sizes.find((v) => v.size === size) ?? null;
+  const photo = colors.find((c) => c.name === color)?.imageUrl ?? product.imageUrl;
 
   const { lines } = useCart();
   const [qty, setQty] = useState(1);
   const inCart = variant ? (lines.find((line) => line.variantId === variant.id)?.qty ?? 0) : 0;
-  // what can still go in the cart: the stock and the per-item cap, less what's already there
   const limit = variant ? Math.min(variant.stock, MAX_QTY_PER_PRODUCT) : 0;
   const maxQty = Math.max(1, limit - inCart);
   const shownQty = Math.min(qty, maxQty);
+  const onSale = product.compareAtMinor !== null && product.compareAtMinor > product.priceMinor;
 
   function chooseColor(next: string) {
     setColor(next);
     const options = product.variants.filter((v) => v.color === next);
-    // keep the size if the new colour has it, otherwise ask again (or pick the only one)
     setSize((current) =>
       options.length === 1 ? options[0].size : options.some((v) => v.size === current) ? current : null,
     );
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm text-muted-foreground">
-          Colour: <span className="font-medium text-foreground">{color}</span>
-        </legend>
-        <div className="flex flex-wrap gap-3">
-          {colors.map((c) => (
-            <button
-              key={c.name}
-              type="button"
-              onClick={() => chooseColor(c.name)}
-              aria-pressed={c.name === color}
-              aria-label={c.name}
-              title={c.name}
-              className={cn(
-                "size-9 rounded-full border border-foreground/20 ring-offset-2 ring-offset-background transition-shadow",
-                c.name === color ? "ring-2 ring-foreground" : "hover:ring-1 hover:ring-foreground/40",
-              )}
-              style={{ backgroundColor: c.hex }}
-            />
-          ))}
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-12">
+      <div className="flex flex-col gap-3">
+        <div className="relative aspect-[3/4] overflow-hidden bg-muted">
+          <Image src={photo} alt={`${product.name}, ${color}`} fill priority sizes="(min-width: 1024px) 55vw, 100vw" className="object-cover" />
         </div>
-      </fieldset>
-
-      {!oneSize && (
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm text-muted-foreground">
-            Size: <span className="font-medium text-foreground">{size ?? "choose one"}</span>
-          </legend>
-          <div className="flex flex-wrap gap-3">
-            {sizes.map((v) => (
+        {colors.length > 1 && (
+          <div className="grid grid-cols-5 gap-2 sm:grid-cols-6">
+            {colors.map((c) => (
               <button
-                key={v.id}
+                key={c.name}
                 type="button"
-                onClick={() => setSize(v.size)}
-                disabled={v.stock === 0}
-                aria-pressed={v.size === size}
+                onClick={() => chooseColor(c.name)}
+                aria-label={`Xem màu ${c.name}`}
+                className={cn("relative aspect-[3/4] overflow-hidden bg-muted", c.name === color && "outline-2 outline-black")}
+              >
+                {c.imageUrl && <Image src={c.imageUrl} alt="" fill sizes="120px" className="object-cover" />}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-6 lg:sticky lg:top-32 lg:self-start">
+        <div className="flex flex-col gap-2">
+          <span className="font-heading text-sm font-medium text-muted-foreground uppercase">
+            {genderLabel(product.gender)}
+          </span>
+          <h1 className="font-heading text-[32px] leading-tight font-bold">{product.name}</h1>
+          <p className="flex flex-wrap items-baseline gap-x-3">
+            <span className={cn("font-heading text-3xl font-bold tabular-nums", onSale && "text-primary")}>
+              {formatVnd(product.priceMinor)}
+            </span>
+            {onSale && (
+              <span className="font-heading text-lg text-muted-foreground tabular-nums line-through">
+                {formatVnd(product.compareAtMinor!)}
+              </span>
+            )}
+          </p>
+          <p className="text-sm text-[#4a4a4a]">Thành viên tích điểm OctaP cho mỗi đơn hàng đã thanh toán.</p>
+        </div>
+
+        <hr className="-mb-1" />
+        <fieldset className="flex flex-col gap-3">
+          <legend className="mb-3 font-heading text-base font-bold">
+            Màu sắc: <span className="font-medium">{color}</span>
+          </legend>
+          <div className="flex flex-wrap gap-2">
+            {colors.map((c) => (
+              <button
+                key={c.name}
+                type="button"
+                onClick={() => chooseColor(c.name)}
+                aria-pressed={c.name === color}
+                aria-label={c.name}
+                title={c.name}
                 className={cn(
-                  "h-11 min-w-11 border px-2 text-sm font-bold transition-colors",
-                  v.size === size
-                    ? "border-foreground bg-foreground text-background outline-2 outline-offset-2 outline-foreground"
-                    : "border-foreground/40 hover:border-foreground",
-                  v.stock === 0 && "cursor-not-allowed text-muted-foreground line-through opacity-60",
+                  "size-10 border p-0.5",
+                  c.name === color ? "border-black border-2" : "border-input hover:border-black",
                 )}
               >
-                {v.size}
+                <span className="block size-full" style={{ backgroundColor: c.hex }} />
               </button>
             ))}
           </div>
         </fieldset>
-      )}
 
-      <p className="font-heading text-3xl font-extrabold tracking-tight tabular-nums">
-        {formatVnd(product.priceMinor)}
-      </p>
+        {!oneSize && (
+          <fieldset className="flex flex-col gap-3">
+            <legend className="mb-3 font-heading text-base font-bold">
+              Kích cỡ: <span className="font-medium">{size ?? "chọn một"}</span>
+            </legend>
+            <div className="flex flex-wrap gap-2">
+              {sizes.map((v) => (
+                <button
+                  key={v.id}
+                  type="button"
+                  onClick={() => setSize(v.size)}
+                  disabled={v.stock === 0}
+                  aria-pressed={v.size === size}
+                  className={cn(
+                    "h-12 min-w-14 border px-3 font-heading text-base font-semibold",
+                    v.size === size ? "border-2 border-black" : "border-input hover:border-black",
+                    v.stock === 0 && "cursor-not-allowed bg-muted text-muted-foreground line-through",
+                  )}
+                >
+                  {v.size}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
 
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <div className="flex h-12 items-center justify-between gap-2 rounded-full bg-muted px-2 sm:w-36">
-          <button
-            type="button"
-            onClick={() => setQty(shownQty - 1)}
-            disabled={shownQty <= 1}
-            aria-label="One less"
-            className="flex size-9 items-center justify-center rounded-full hover:bg-background disabled:opacity-40 disabled:hover:bg-transparent"
-          >
-            <Minus className="size-4" aria-hidden />
-          </button>
-          <span className="w-8 text-center text-base tabular-nums" aria-label="Quantity" aria-live="polite">
-            {shownQty}
-          </span>
-          <button
-            type="button"
-            onClick={() => setQty(shownQty + 1)}
-            disabled={shownQty >= maxQty}
-            aria-label="One more"
-            className="flex size-9 items-center justify-center rounded-full hover:bg-background disabled:opacity-40 disabled:hover:bg-transparent"
-          >
-            <Plus className="size-4" aria-hidden />
-          </button>
+        <div className="flex flex-col gap-3">
+          <span className="font-heading text-base font-bold">Số lượng</span>
+          <div className="flex h-12 w-36 items-center justify-between border border-input">
+            <button
+              type="button"
+              onClick={() => setQty(shownQty - 1)}
+              disabled={shownQty <= 1}
+              aria-label="Bớt một"
+              className="flex size-12 items-center justify-center disabled:opacity-30"
+            >
+              <Minus className="size-4" aria-hidden />
+            </button>
+            <span className="font-heading text-lg tabular-nums" aria-label="Số lượng" aria-live="polite">
+              {shownQty}
+            </span>
+            <button
+              type="button"
+              onClick={() => setQty(shownQty + 1)}
+              disabled={shownQty >= maxQty}
+              aria-label="Thêm một"
+              className="flex size-12 items-center justify-center disabled:opacity-30"
+            >
+              <Plus className="size-4" aria-hidden />
+            </button>
+          </div>
+          <p className="text-sm text-muted-foreground" role="status">
+            {!variant
+              ? "Chọn kích cỡ để xem tình trạng hàng."
+              : variant.stock === 0
+                ? "Hết hàng ở màu và kích cỡ này."
+                : inCart >= limit
+                  ? `Giỏ hàng đã có ${limit}, số lượng tối đa.`
+                  : variant.stock <= 3
+                    ? `Chỉ còn ${variant.stock} sản phẩm.`
+                    : "Còn hàng."}
+          </p>
         </div>
-        <AddToCartButton
-          className="h-12 flex-1 rounded-full text-base"
-          stock={variant?.stock ?? 0}
-          qty={shownQty}
-          onAdded={() => setQty(1)}
-          item={
-            variant
-              ? {
-                  variantId: variant.id,
-                  productId: product.id,
-                  slug: product.slug,
-                  name: product.name,
-                  size: variant.size,
-                  color: variant.color,
-                  priceMinor: product.priceMinor,
-                  imageUrl: product.imageUrl,
-                }
-              : null
-          }
-        />
-      </div>
 
-      <p className="-mt-3 text-sm text-muted-foreground" role="status">
-        {!variant
-          ? "Choose a size to see what's in stock."
-          : variant.stock === 0
-            ? "Sold out in this size and colour."
-            : inCart >= limit
-              ? limit === variant.stock
-                ? `All ${limit} in stock are in your cart.`
-                : `Your cart has ${limit}, the most you can order of one item.`
-              : variant.stock <= 3
-                ? `Only ${variant.stock} left.`
-                : "In stock."}
-      </p>
+        <div className="flex gap-2">
+          <AddToCartButton
+            className="h-14 flex-1 rounded-none font-heading text-lg font-bold uppercase"
+            stock={variant?.stock ?? 0}
+            qty={shownQty}
+            onAdded={() => setQty(1)}
+            item={
+              variant
+                ? {
+                    variantId: variant.id,
+                    productId: product.id,
+                    slug: product.slug,
+                    name: product.name,
+                    size: variant.size,
+                    color: variant.color,
+                    priceMinor: product.priceMinor,
+                    imageUrl: photo,
+                  }
+                : null
+            }
+          />
+          <FavoriteButton
+            className="size-14 border border-input hover:border-black"
+            item={{
+              productId: product.id,
+              slug: product.slug,
+              name: product.name,
+              priceMinor: product.priceMinor,
+              compareAtMinor: product.compareAtMinor,
+              imageUrl: product.imageUrl,
+            }}
+          />
+        </div>
+
+        <ul className="flex flex-col gap-3 bg-muted p-5 text-sm">
+          {SERVICES.map(({ icon: Icon, text }) => (
+            <li key={text} className="flex items-center gap-3">
+              <Icon className="size-5 shrink-0" strokeWidth={1.6} aria-hidden />
+              {text}
+            </li>
+          ))}
+        </ul>
+
+        <div className="border-t">
+          <Accordion title="Mô tả" open>
+            {product.description || "Thiết kế tối giản, chất liệu bền, dễ phối với mọi trang phục hằng ngày."}
+          </Accordion>
+          <Accordion title="Chất liệu / Cách chăm sóc">
+            Xem nhãn trên sản phẩm. Giặt máy ở nhiệt độ thấp, không dùng chất tẩy, phơi trong bóng râm.
+          </Accordion>
+          <Accordion title="Tích điểm thành viên">
+            Mỗi đơn đã thanh toán cộng điểm OctaP theo tổng tiền hàng (không tính phí giao hàng). Dùng điểm để giảm giá ở bước
+            thanh toán, hoặc đổi voucher ở trang Ưu đãi.
+          </Accordion>
+        </div>
+      </div>
     </div>
   );
 }

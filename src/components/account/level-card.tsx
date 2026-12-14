@@ -26,7 +26,7 @@ export function LevelCard({ card }: { card: LevelCardData }) {
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-sm text-muted-foreground">Membership level</span>
           <h2 id="level-title" className={cn("font-heading text-2xl font-bold tracking-tight", tier.name)}>
-            {level?.name ?? (card.updating ? "Updating…" : "No level yet")}
+            {level?.name ?? (card.updating ? "Đang cập nhật…" : "Chưa có hạng")}
           </h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -58,7 +58,7 @@ export function LevelCard({ card }: { card: LevelCardData }) {
               <div
                 className="h-2.5 overflow-hidden rounded-full bg-muted"
                 role="progressbar"
-                aria-label={`Progress to ${next.name}`}
+                aria-label={`Tiến độ lên ${next.name}`}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={next.percent}

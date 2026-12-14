@@ -29,18 +29,18 @@ function Intro({ signedIn }: { signedIn: boolean }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
       <div className="flex flex-col gap-1.5">
-        <h1 className="font-heading text-4xl font-bold tracking-tight">Your rewards</h1>
+        <h1 className="font-heading text-[40px] leading-none font-bold uppercase">Thành viên</h1>
         <p className="text-sm text-muted-foreground">
           {signedIn
-            ? "Track your OctaP points balance, recent activity, and active checkout vouchers."
-            : "Earn points on every order and redeem them for checkout vouchers."}
+            ? "Theo dõi số điểm OctaP, lịch sử gần đây và voucher đang có."
+            : "Tích điểm trên mọi đơn hàng và đổi lấy voucher khi thanh toán."}
         </p>
       </div>
       <Link
         href="/orders"
         className="inline-flex items-center gap-1.5 text-sm font-medium text-primary underline underline-offset-4 hover:no-underline"
       >
-        Your orders <ArrowRight className="size-4" aria-hidden />
+        Đơn hàng của tôi <ArrowRight className="size-4" aria-hidden />
       </Link>
     </div>
   );
@@ -80,7 +80,7 @@ export function AccountView() {
   if (status === "unconfigured") {
     body = (
       <Alert>
-        <AlertTitle>Sign-in is not configured</AlertTitle>
+        <AlertTitle>Chưa cấu hình đăng nhập</AlertTitle>
         <AlertDescription>Set the NEXT_PUBLIC_OCTAP_* variables in .env.local (see .env.example).</AlertDescription>
       </Alert>
     );
@@ -91,9 +91,9 @@ export function AccountView() {
           <Tag className="size-5" aria-hidden />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h2 className="font-heading text-lg font-semibold">Sign in to see your points</h2>
+          <h2 className="font-heading text-lg font-semibold">Đăng nhập để xem điểm</h2>
           <p className="text-sm text-muted-foreground">
-            One Google account, no store password. Your OctaP membership is your account.
+            Đăng nhập bằng Google, không cần mật khẩu riêng. Tài khoản thành viên OctaP chính là tài khoản của bạn.
           </p>
         </div>
         <SignInButton size="default" />
@@ -102,7 +102,7 @@ export function AccountView() {
   } else if (error) {
     body = (
       <Alert variant="destructive">
-        <AlertTitle>Could not load your account</AlertTitle>
+        <AlertTitle>Không tải được tài khoản</AlertTitle>
         <AlertDescription>{error}</AlertDescription>
       </Alert>
     );
@@ -120,21 +120,21 @@ export function AccountView() {
       <>
         <section className="grid gap-4 sm:grid-cols-3" aria-label="Balance">
           <StatCard
-            label="Available points"
-            badge={b.confirmedBalance > 0 && <StatusPill tone="brand">Redeemable</StatusPill>}
+            label="Điểm khả dụng"
+            badge={b.confirmedBalance > 0 && <StatusPill tone="brand">Dùng được</StatusPill>}
             value={formatPoints(b.confirmedBalance)}
           />
           <StatCard
-            label="Pending"
+            label="Đang chờ"
             value={`+${formatPoints(b.pendingEarn)}`}
             note={
               b.pendingRedemption > 0
                 ? `−${formatPoints(b.pendingRedemption)} being redeemed`
-                : "Added once the order's points are confirmed"
+                : "Cộng khi điểm của đơn được xác nhận"
             }
           />
           <StatCard
-            label="Lifetime"
+            label="Tổng tích luỹ"
             value={formatPoints(b.lifetimeEarned)}
             note={`${formatPoints(b.lifetimeRedeemed)} redeemed`}
           />
@@ -148,13 +148,13 @@ export function AccountView() {
           <header className="flex items-center justify-between gap-4 border-b px-5 py-4">
             <div>
               <h2 id="history-title" className="font-heading text-lg font-semibold">
-                History
+                Lịch sử
               </h2>
               <p className="text-xs text-muted-foreground">Your latest 20 transactions</p>
             </div>
             <Button variant="outline" size="sm" onClick={() => void refresh()} disabled={loading}>
               <RefreshCw className={loading ? "animate-spin" : undefined} aria-hidden />
-              Refresh
+              Làm mới
             </Button>
           </header>
           {me.transactions.length === 0 ? (

@@ -24,16 +24,16 @@ export function HeaderAccountSlot() {
   const tier = level ? tierOf(level.name) : "plain";
 
   if (status === "unconfigured") return null;
-  if (status === "loading") return <Skeleton className="h-8 w-28 rounded-full" />;
+  if (status === "loading") return <Skeleton className="size-8" />;
   if (status === "signed-out") {
     return (
       <div className="flex items-center gap-2">
         {sessionExpired && (
-          <span role="status" className="hidden text-xs text-amber-700 sm:inline">
-            Session expired, sign in again
+          <span role="status" className="hidden text-xs text-amber-700 lg:inline">
+            Phiên đã hết hạn, hãy đăng nhập lại
           </span>
         )}
-        <SignInButton />
+        <SignInButton variant="icon" />
       </div>
     );
   }
@@ -41,18 +41,20 @@ export function HeaderAccountSlot() {
   return (
     <div className="flex items-center gap-1">
       <LevelUpNotice />
-      <Button asChild variant="outline" size="sm" className="h-8 rounded-full px-3 text-sm">
-        <Link href="/account" aria-label={level ? `Account, ${level.name} level` : undefined} title={level?.name}>
-          {tier === "plain" ? (
-            <UserRound aria-hidden />
-          ) : (
-            <TierBadge tier={tier} className="-ml-1.5 size-6 [&_svg]:size-3.5" />
-          )}
-          Account
-        </Link>
-      </Button>
-      <Button variant="ghost" size="icon-sm" className="size-8 rounded-full" onClick={() => void signOut()} aria-label="Sign out" title="Sign out">
-        <LogOut aria-hidden />
+      <Link
+        href="/account"
+        className="flex size-9 items-center justify-center transition-opacity hover:opacity-60"
+        aria-label={level ? `Tài khoản, hạng ${level.name}` : "Tài khoản"}
+        title={level?.name ?? "Tài khoản"}
+      >
+        {tier === "plain" ? (
+          <UserRound className="size-[22px]" strokeWidth={1.6} aria-hidden />
+        ) : (
+          <TierBadge tier={tier} className="size-7 [&_svg]:size-4" />
+        )}
+      </Link>
+      <Button variant="ghost" size="icon-sm" className="hidden size-9 rounded-none sm:flex" onClick={() => void signOut()} aria-label="Đăng xuất" title="Đăng xuất">
+        <LogOut className="size-5" strokeWidth={1.6} aria-hidden />
       </Button>
     </div>
   );

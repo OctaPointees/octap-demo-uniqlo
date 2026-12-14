@@ -48,7 +48,7 @@ export function OrdersView() {
   if (status === "unconfigured") {
     return (
       <Alert>
-        <AlertTitle>Sign-in is not configured</AlertTitle>
+        <AlertTitle>Chưa cấu hình đăng nhập</AlertTitle>
         <AlertDescription>Set the NEXT_PUBLIC_OCTAP_* variables in .env.local (see .env.example).</AlertDescription>
       </Alert>
     );
@@ -57,8 +57,8 @@ export function OrdersView() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Sign in to see your orders</CardTitle>
-          <CardDescription>Your orders are kept with your OctaP membership.</CardDescription>
+          <CardTitle>Đăng nhập để xem đơn hàng</CardTitle>
+          <CardDescription>Đơn hàng được lưu theo tài khoản thành viên OctaP của bạn.</CardDescription>
         </CardHeader>
         <CardContent>
           <SignInButton size="default" />
@@ -69,7 +69,7 @@ export function OrdersView() {
   if (error) {
     return (
       <Alert variant="destructive">
-        <AlertTitle>Could not load your orders</AlertTitle>
+        <AlertTitle>Không tải được đơn hàng</AlertTitle>
         <AlertDescription>{error}</AlertDescription>
       </Alert>
     );
@@ -86,9 +86,9 @@ export function OrdersView() {
   if (orders.length === 0) {
     return (
       <div className="flex flex-col items-start gap-3">
-        <p className="text-muted-foreground">No orders yet.</p>
+        <p className="text-muted-foreground">Chưa có đơn hàng nào.</p>
         <Button asChild variant="outline">
-          <Link href="/">Start shopping</Link>
+          <Link href="/products">Bắt đầu mua sắm</Link>
         </Button>
       </div>
     );
@@ -121,8 +121,8 @@ export function OrdersView() {
                   <Badge variant={order.status === "paid" ? "default" : "secondary"}>{STATUS_LABEL[order.status]}</Badge>
                 </div>
                 <span className="truncate text-sm">
-                  {order.firstItemName ?? "Order"}
-                  {order.itemCount > 1 && <span className="text-muted-foreground"> and {order.itemCount - 1} more</span>}
+                  {order.firstItemName ?? "Đơn hàng"}
+                  {order.itemCount > 1 && <span className="text-muted-foreground"> và {order.itemCount - 1} sản phẩm khác</span>}
                 </span>
                 <span className="text-xs text-muted-foreground">
                   {DATE.format(new Date(order.createdAt))}
