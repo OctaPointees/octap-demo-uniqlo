@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { CatalogControls } from "@/components/catalog/catalog-controls";
 import { ConfigNotice } from "@/components/config-notice";
+import { Reveal } from "@/components/motion/reveal";
 import { ProductCard } from "@/components/product-card";
 import { categoryLabel, genderLabel, parseFilters, type ProductSummary } from "@/lib/catalog";
 import { missingServerEnv } from "@/lib/env";
@@ -63,9 +64,11 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
 
       {products.length > 0 ? (
         <div className="mt-6 grid grid-cols-2 border-t border-l lg:grid-cols-4 2xl:grid-cols-5">
-          {products.map((product) => (
+          {products.map((product, index) => (
             <div key={product.id} className="border-r border-b p-2 sm:p-3">
-              <ProductCard product={product} />
+              <Reveal delay={(index % 4) * 70}>
+                <ProductCard product={product} />
+              </Reveal>
             </div>
           ))}
         </div>

@@ -1,11 +1,13 @@
 "use client";
 
-import { Heart, Search, ShoppingBag, Ticket } from "lucide-react";
+import { Heart, ShoppingBag, Ticket } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 
 import { useCart } from "@/components/cart/cart-store";
 import { useFavorites } from "@/components/favorites/favorites-store";
+import { HeaderSearch } from "@/components/layout/header-search";
+import { MobileMenu } from "@/components/layout/mobile-menu";
 import { HeaderAccountSlot, HeaderBalanceSlot } from "@/components/layout/slots";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +24,7 @@ export function StoreLogo() {
       <span className="flex size-8 items-center justify-center bg-primary font-heading text-[13px] leading-none font-bold text-white">
         T&amp;C
       </span>
-      <span className="hidden font-heading text-lg font-bold tracking-[0.06em] uppercase sm:inline">Thread &amp; Co.</span>
+      <span className="font-heading text-base font-bold tracking-[0.06em] whitespace-nowrap uppercase sm:text-lg">Thread &amp; Co.</span>
     </Link>
   );
 }
@@ -50,10 +52,11 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 bg-background">
-      <div className="border-b">
+      <div className="relative border-b">
         <div className="flex h-14 w-full items-center gap-3 px-3 sm:gap-6 sm:px-8">
+          <MobileMenu />
           <StoreLogo />
-          <nav aria-label="Danh mục" className="flex h-full items-stretch gap-3 font-heading whitespace-nowrap sm:gap-5 text-[15px] font-bold tracking-[0.06em] uppercase">
+          <nav aria-label="Danh mục" className="hidden h-full items-stretch gap-3 font-heading whitespace-nowrap sm:flex sm:gap-5 text-[15px] font-bold tracking-[0.06em] uppercase">
             {MENU.map((item) => {
               const current =
                 "gender" in item
@@ -75,9 +78,7 @@ export function SiteHeader() {
             })}
           </nav>
           <div className="ml-auto flex items-center sm:gap-2">
-            <Link href="/search" className={cn(ICON, "hidden min-[400px]:flex")} aria-label="Tìm kiếm">
-              <Search className="size-[22px]" strokeWidth={1.6} aria-hidden />
-            </Link>
+            <HeaderSearch className={ICON} />
             <Link href="/rewards" className={cn(ICON, "hidden sm:flex")} aria-label="Ưu đãi và voucher">
               <Ticket className="size-[22px]" strokeWidth={1.6} aria-hidden />
             </Link>

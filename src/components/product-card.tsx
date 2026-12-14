@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { FavoriteButton } from "@/components/favorites/favorite-button";
+import { QuickView } from "@/components/product/quick-view";
 import { genderLabel, type ProductSummary } from "@/lib/catalog";
 import { formatVnd } from "@/lib/money";
 
@@ -23,7 +24,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
             alt={product.name}
             fill
             sizes="(min-width: 1024px) 25vw, 50vw"
-            className="object-cover transition-opacity duration-300 group-hover:opacity-90"
+            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
           />
           {onSale && (
             <span className="absolute top-2 left-2 bg-white px-1.5 py-0.5 font-heading text-[11px] font-semibold">
@@ -34,6 +35,13 @@ export function ProductCard({ product }: { product: ProductSummary }) {
             <span className="absolute bottom-2 left-2 bg-black px-2 py-1 font-heading text-xs font-semibold text-white uppercase">
               Hết hàng
             </span>
+          )}
+          {product.inStock && (
+            <QuickView
+              slug={product.slug}
+              name={product.name}
+              className="absolute inset-x-2 bottom-2 h-10 translate-y-2 opacity-0 transition-all duration-200 group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 max-lg:hidden"
+            />
           )}
           <FavoriteButton
             className="absolute top-1.5 right-1.5 size-8"
