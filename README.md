@@ -8,6 +8,20 @@ A fictional clothing store that integrates OctaP loyalty through the public API 
 
 ## Run locally
 
+> **Uniqlo-style demo (this private repo only).** This copy of the store uses Uniqlo's photos, videos and
+> product data under `public/local-clone/` and `scripts/local/`, for the team to run on their own machines.
+> **Never push it to the public `OctaPointees/octap-demo` repo, and never deploy it** (no Cloudflare, no
+> public URL). Setup is the same as below, plus one step after `npx supabase start` (it also applies
+> `supabase/migrations/0007_local_catalog.sql`):
+>
+> ```bash
+> node --env-file=.env.local scripts/local/import-clone-catalog.mjs   # 99 products, 574 variants
+> ```
+>
+> Then open http://localhost:3000. Sandbox earns from the browser need `@octap/browser-sdk` newer than
+> 0.4 (the placeholder-signing fix); until it is released, sandbox points can be checked on the console.
+
+
 Prerequisites: Node 24+, and Docker or Podman for the local Supabase stack.
 
 ```bash

@@ -1,4 +1,4 @@
-// LOCAL ONLY (branch local/uniqlo-style, never pushed): loads ../clone/site/assets/catalog.js into the
+// Uniqlo-style demo (private repo only, never the public octap-demo): loads the clone catalogue into the
 // local Supabase as the store's catalogue (a copy of it lives next to this file). Run: node --env-file=.env.local scripts/local/import-clone-catalog.mjs
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
@@ -26,9 +26,13 @@ const CODES = {
   "65": ["Xanh dương", "#3c629a"], "66": ["Xanh dương", "#335588"], "67": ["Xanh đậm", "#2c4673"], "68": ["Xanh navy", "#24365c"],
   "69": ["Xanh navy", "#1f2a44"], "70": ["Tím nhạt", "#c7b6db"], "71": ["Tím", "#8a6bb8"],
 };
-/** The clone's own image paths (/assets/products/…) are copied to public/local-clone; CDN URLs are kept. */
+/**
+ * Every photo is served from public/local-clone: the clone's own files (/assets/products/…) and the
+ * CDN photos, saved by file name under public/local-clone/cdn.
+ */
 function imageOf(url) {
-  return url.startsWith("/assets/") ? url.replace("/assets/", "/local-clone/") : url.replace(/width=\d+/, "width=780");
+  if (url.startsWith("/assets/")) return url.replace("/assets/", "/local-clone/");
+  return `/local-clone/cdn/${new URL(url).pathname.split("/").pop()}`;
 }
 
 function colourOf(variant) {

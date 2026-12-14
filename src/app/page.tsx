@@ -14,7 +14,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/server";
 // Products come from Supabase on every request; nothing here is prerendered.
 export const dynamic = "force-dynamic";
 
-// LOCAL ONLY: the images live in public/local-clone (git-ignored), copied from ../clone.
+// Uniqlo-style demo media (private repo only): public/local-clone.
 const CATEGORIES = [
   {
     src: "/local-clone/home/badge-01.png",

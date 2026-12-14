@@ -32,7 +32,7 @@ export function HeroVideo() {
 
   return (
     <section aria-label="Bộ sưu tập mùa lễ hội" className="relative h-[calc(100svh-97px)] min-h-[480px] w-full overflow-hidden bg-[#e9eef5]">
-      {/* LOCAL ONLY: media copied from ../clone into public/local-clone (git-ignored) */}
+      {/* Uniqlo-style demo media (private repo only): public/local-clone */}
       <video
         ref={video}
         className="absolute inset-0 size-full object-cover"
