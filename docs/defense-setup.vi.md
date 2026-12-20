@@ -97,7 +97,17 @@ Chỉ build lại khi code thay đổi hoặc khi đổi `NEXT_PUBLIC_SHOW_INSPE
 6. Tải lại trang: nút đăng nhập xuất hiện.
 7. Console → Webhook → Gửi thử. Phải làm sau bước 5, vì cửa hàng cần có secret mới. Mỗi lần gửi thử cách nhau ít nhất 10 giây.
 
-Khi mua hàng:
+Khi mua hàng, ba đơn dưới đây khớp với kịch bản và còn đủ mọi size:
+
+| Đơn | Sản phẩm | Giá | Kết quả |
+|---|---|---|---|
+| 1. Tích điểm, lên hạng | [DRY-EX Áo Hoodie Chống Tia UV](http://localhost:3002/products/m015) | 588.000 ₫ | 5.880 điểm, lên Gold |
+| 2. Dùng điểm | [Quần Dài Xếp Ly Dáng Relax](http://localhost:3002/products/b016) | 588.000 ₫ | Dùng 2.000 điểm, còn 3.880 điểm để đổi voucher |
+| 3. Dùng voucher | [Quần Jeans Baggy](http://localhost:3002/products/b015) | 784.000 ₫ | Giảm 30.000 ₫ |
+
+Tập nhiều lần mà hết hàng thì chạy lại lệnh nạp sản phẩm ở mục 1 để đưa tồn kho về như cũ. Đơn hàng không bị xoá.
+
+Lưu ý:
 
 - Với luật 100.000 ₫ = 1.000 điểm, đơn đầu cần ít nhất **500.000 ₫ tiền hàng** (chưa tính phí giao) để lên Gold (5.000 điểm).
 - Giữ lại ít nhất 3.000 điểm để đổi voucher ở WF-03.
