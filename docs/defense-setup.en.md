@@ -97,7 +97,17 @@ Build again only when the code or `NEXT_PUBLIC_SHOW_INSPECTOR` changes.
 6. Reload the page: the sign-in button appears.
 7. Console → Webhook → Send test. Do this after step 5, because the store needs the new secret first. Leave at least 10 seconds between tests.
 
-While shopping:
+While shopping, these three orders fit the script and have every size in stock:
+
+| Order | Product | Price | Result |
+|---|---|---|---|
+| 1. Earn and level up | [DRY-EX Áo Hoodie Chống Tia UV](http://localhost:3002/products/m015) | 588,000 ₫ | 5,880 points, reaches Gold |
+| 2. Use points | [Quần Dài Xếp Ly Dáng Relax](http://localhost:3002/products/b016) | 588,000 ₫ | Use 2,000 points, 3,880 left for the voucher |
+| 3. Use the voucher | [Quần Jeans Baggy](http://localhost:3002/products/b015) | 784,000 ₫ | 30,000 ₫ off |
+
+If rehearsals run the stock down, run the product import from part 1 again to restore it. Orders are kept.
+
+Notes:
 
 - With the rule 100,000 ₫ = 1,000 points, the first order needs at least **500,000 ₫ of goods** (before shipping) to reach Gold (5,000 points).
 - Keep at least 3,000 points for the voucher in WF-03.
