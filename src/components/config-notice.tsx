@@ -2,7 +2,10 @@ import { Settings2 } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
-/** Shown instead of live data when required server env variables are missing. */
+/**
+ * Shown instead of live data when the store has no database settings. Missing OctaP values alone don't
+ * show it: the store is then an ordinary shop without sign-in.
+ */
 export function ConfigNotice({ missing }: { missing: string[] }) {
   return (
     <Alert>

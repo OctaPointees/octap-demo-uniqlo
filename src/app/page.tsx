@@ -129,7 +129,6 @@ function SectionTitle({
 }
 
 export default async function HomePage() {
-  const missing = missingServerEnv();
   let products: ProductSummary[] = [];
   let loadError: string | null = null;
   if (isSupabaseConfigured()) {
@@ -155,7 +154,7 @@ export default async function HomePage() {
       <HeroVideo />
 
       <div className="flex w-full flex-col gap-16 pt-12">
-        {missing.length > 0 && <ConfigNotice missing={missing} />}
+        {!isSupabaseConfigured() && <ConfigNotice missing={missingServerEnv()} />}
         {loadError && (
           <p className="text-sm text-destructive">
             Không tải được sản phẩm: {loadError}
