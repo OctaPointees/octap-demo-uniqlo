@@ -56,7 +56,12 @@ export function SiteFooter() {
         ))}
       </div>
       <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-2 border-t px-5 py-6 text-xs text-muted-foreground sm:flex-row sm:justify-between">
-        <span>Điều khoản sử dụng · Chính sách bảo mật · Cookie</span>
+        <span>
+          <Link href="/terms" className="hover:underline">
+            Điều khoản sử dụng
+          </Link>{" "}
+          · Chính sách bảo mật · Cookie
+        </span>
         <span>© Thread &amp; Co. Cửa hàng mô phỏng, tích điểm bằng OctaP.</span>
       </div>
     </footer>
