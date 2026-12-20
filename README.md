@@ -14,6 +14,9 @@ A fictional clothing store that integrates OctaP loyalty through the public API 
 > Uniqlo's photos, video and product data. It is for the team to run locally. **Never push it to the
 > public `OctaPointees/octap-demo` repo, never make this repo public, and never deploy it.**
 
+Running the defense demo? Follow [`docs/defense-setup.vi.md`](docs/defense-setup.vi.md) or
+[`docs/defense-setup.en.md`](docs/defense-setup.en.md).
+
 **What is where**
 
 | Part | Where | Notes |
@@ -56,8 +59,8 @@ cp .env.example .env.local
 | `NEXT_PUBLIC_SHOW_INSPECTOR` | `true` to show the SDK Inspector panel |
 
 The other variables (email, VNPay, campaign) are optional; see the table under "Deploy" below for each.
-Without the OctaP values the shop still opens and shows a "Configure .env" notice; only sign-in,
-points and vouchers need them. In the Business console, add the store's origin (for example
+Without the OctaP values the shop still opens as an ordinary shop with no sign-in button; only
+sign-in, points and vouchers need them. In the Business console, add the store's origin (for example
 `http://localhost:3002`) to the organization's sign-in origins, or the sign-in popup is refused (403).
 
 **4. Load the products**

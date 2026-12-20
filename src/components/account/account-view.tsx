@@ -86,8 +86,8 @@ export function AccountView() {
   if (status === "unconfigured") {
     body = (
       <Alert>
-        <AlertTitle>Chưa cấu hình đăng nhập</AlertTitle>
-        <AlertDescription>Set the NEXT_PUBLIC_OCTAP_* variables in .env.local (see .env.example).</AlertDescription>
+        <AlertTitle>Chưa có chương trình thành viên</AlertTitle>
+        <AlertDescription>Cửa hàng chưa mở chương trình thành viên.</AlertDescription>
       </Alert>
     );
   } else if (status === "signed-out") {

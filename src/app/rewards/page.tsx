@@ -2,14 +2,13 @@ import { SessionExpiredNotice } from "@/components/auth/session-expired-notice";
 import { ConfigNotice } from "@/components/config-notice";
 import { MyVouchers } from "@/components/rewards/my-vouchers";
 import { RewardsCatalog } from "@/components/rewards/rewards-catalog";
-import { missingServerEnv } from "@/lib/env";
+import { getOctapServerEnv, missingServerEnv } from "@/lib/env";
+import { isSupabaseConfigured } from "@/lib/supabase/server";
 
 export const metadata = { title: "Ưu đãi | Thread & Co." };
 export const dynamic = "force-dynamic";
 
 export default function RewardsPage() {
-  const missing = missingServerEnv();
-
   return (
     <div className="mx-auto w-full max-w-[1200px] px-4 pt-8 sm:px-5 flex flex-col gap-8">
       <SessionExpiredNotice />
@@ -20,8 +19,10 @@ export default function RewardsPage() {
         </p>
       </section>
 
-      {missing.length > 0 ? (
-        <ConfigNotice missing={missing} />
+      {!isSupabaseConfigured() ? (
+        <ConfigNotice missing={missingServerEnv()} />
+      ) : !getOctapServerEnv() ? (
+        <p className="text-sm text-muted-foreground">Cửa hàng chưa mở chương trình thành viên.</p>
       ) : (
         <RewardsCatalog />
       )}

@@ -222,7 +222,7 @@ export function CheckoutView() {
               {placing ? "Đang đặt hàng…" : "Đặt hàng và thanh toán"}
             </button>
           ) : status === "unconfigured" ? (
-            <p className="text-sm text-[#4a4a4a]">Chưa cấu hình đăng nhập nên chưa đặt hàng được.</p>
+            <p className="text-sm text-[#4a4a4a]">Cửa hàng chưa mở đăng nhập thành viên nên chưa đặt hàng được.</p>
           ) : (
             <div className="flex flex-col gap-3 border border-black bg-white p-4">
               <p className="text-sm">Đăng nhập thành viên để đặt hàng và tích điểm cho đơn này.</p>

@@ -20,7 +20,7 @@ Read `AGENTS.md` too. This repo is on Next.js 16, so check `node_modules/next/di
 - **Browser calls** to `/api/*` go through `api()` in `src/lib/api.ts`, which adds the bearer token through the registered token getter.
 - **Database:** Supabase Postgres only (no Supabase Auth or Realtime). The schema lives in a single migration, `supabase/migrations/0001_init.sql`. Parallel PRs would conflict on that file, so don't change the schema in a feature PR. Send schema changes to the POC coordinator (poc-orcher) first, who lands them once for everyone. After pulling a schema change, run `npx supabase db reset`.
 - **Money** is VND in minor units (`*_minor` columns, integers, no decimals). Format it with `formatVnd()`.
-- **Missing env must not crash the app.** Show `<ConfigNotice>` in pages and return 503 from routes (catch `NotConfiguredError`).
+- **Missing env must not crash the app.** Without the database settings, pages show `<ConfigNotice>`; without the OctaP values, the store is an ordinary shop with no sign-in. Routes return 503 (catch `NotConfiguredError`).
 - **Layout slots:** fill `src/components/layout/header-balance-slot.tsx`, `header-account-slot.tsx` and `inspector-slot.tsx` in their own files. Put client providers in `src/components/providers.tsx`. Don't restructure `src/app/layout.tsx`.
 - **Cache Components is off** (`next.config.ts`), because it forbids the `runtime` export. Pages that read live data use `export const dynamic = "force-dynamic"`.
 

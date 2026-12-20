@@ -13,7 +13,6 @@ export const dynamic = "force-dynamic";
 
 /** The listing: NỮ / NAM (or everything), narrowed by type, a search and a sort, all in the URL. */
 export default async function ProductsPage({ searchParams }: PageProps<"/products">) {
-  const missing = missingServerEnv();
   const filters = parseFilters(await searchParams);
 
   let products: ProductSummary[] = [];
@@ -57,7 +56,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
         <span className="font-heading text-sm text-muted-foreground tabular-nums">{products.length} sản phẩm</span>
       </div>
 
-      {missing.length > 0 && <ConfigNotice missing={missing} />}
+      {!isSupabaseConfigured() && <ConfigNotice missing={missingServerEnv()} />}
       {loadError && <p className="text-sm text-destructive">Không tải được sản phẩm: {loadError}</p>}
 
       <CatalogControls key={JSON.stringify(filters)} filters={filters} categories={categories} />
