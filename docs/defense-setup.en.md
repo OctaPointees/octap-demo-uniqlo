@@ -102,7 +102,7 @@ While shopping, these three orders fit the script and have every size in stock:
 | Order | Product | Price | Result |
 |---|---|---|---|
 | 1. Earn and level up | [DRY-EX Áo Hoodie Chống Tia UV](http://localhost:3002/products/m015) | 588,000 ₫ | 5,880 points, reaches Gold |
-| 2. Use points | [Quần Dài Xếp Ly Dáng Relax](http://localhost:3002/products/b016) | 588,000 ₫ | Use 2,000 points, 3,880 left for the voucher |
+| 2. Use points | [Quần Dài Xếp Ly Dáng Relax](http://localhost:3002/products/b016) | 588,000 ₫ | Click **Tối đa** (maximum: 5,880 points), 5,880 ₫ off |
 | 3. Use the voucher | [Quần Jeans Baggy](http://localhost:3002/products/b015) | 784,000 ₫ | 30,000 ₫ off |
 
 If rehearsals run the stock down, run the product import from part 1 again to restore it. Orders are kept.
@@ -110,7 +110,7 @@ If rehearsals run the stock down, run the product import from part 1 again to re
 Notes:
 
 - With the rule 100,000 ₫ = 1,000 points, the first order needs at least **500,000 ₫ of goods** (before shipping) to reach Gold (5,000 points).
-- Keep at least 3,000 points for the voucher in WF-03.
+- The voucher in WF-03 costs 3,000 points, which come from order 2. Wait until the points from order 2 are confirmed before getting the voucher.
 - After you cancel a points redemption, choose **the same number of points** again. Held points can take up to 30 minutes to return.
 
 ## 4. Reset between rehearsals
