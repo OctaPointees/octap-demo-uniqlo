@@ -15,6 +15,13 @@ describe("signingProblem", () => {
     });
   });
 
+  it("tells a customer who never answered that nothing was spent", () => {
+    expect(signingProblem("signing-timed-out")).toEqual({
+      title: "Đã quá thời gian xác nhận",
+      body: "Chưa trừ gì cả. Hãy thử lại và xác nhận trong vòng 5 phút.",
+    });
+  });
+
   it("leaves every other code to the caller", () => {
     expect(signingProblem("session-expired")).toBeNull();
     expect(signingProblem("outcome-unknown")).toBeNull();

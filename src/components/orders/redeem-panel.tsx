@@ -1,7 +1,7 @@
 "use client";
 
 import { OctapAuthError } from "@octap/browser-sdk";
-import { Coins, Loader2, ShieldCheck } from "lucide-react";
+import { Coins, Loader2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { useAuth } from "@/components/auth/auth-provider";
@@ -26,8 +26,7 @@ const POLL_MS = 3000;
 type Step =
   | { kind: "choose" }
   | { kind: "reserving" }
-  | { kind: "approve"; reservation: ReserveResponse }
-  | { kind: "signing"; reservation: ReserveResponse }
+  | { kind: "signing" }
   | { kind: "checking" };
 
 interface Notice {
@@ -151,7 +150,7 @@ export function RedeemPanel({
         `/api/orders/${orderId}/redeem/reserve`,
         { points },
       );
-      setStep({ kind: "approve", reservation });
+      await approve(reservation);
     } catch (error) {
       showApiError(error);
     }
@@ -167,15 +166,19 @@ export function RedeemPanel({
     void fetchQuote();
   }
 
+  /** OctaP shows its own confirmation over the page and signs only after the customer's click there. */
   async function approve(reservation: ReserveResponse) {
-    if (!auth) return;
-    setStep({ kind: "signing", reservation });
+    if (!auth) {
+      setStep({ kind: "choose" });
+      return;
+    }
+    setStep({ kind: "signing" });
     let signature: string;
     try {
       signature = await auth.signTransaction(reservation.transactionBytes);
     } catch (error) {
-      // Cancelled in OctaP's own confirmation: the same as Huỷ here, nothing was spent.
-      if (error instanceof OctapAuthError && (error.code as string) === "signing-declined") {
+      // Cancelled in OctaP's own confirmation: nothing was spent.
+      if (error instanceof OctapAuthError && error.code === "signing-declined") {
         decline();
         return;
       }
@@ -255,45 +258,14 @@ export function RedeemPanel({
           <Loader2 className="size-4 animate-spin" aria-hidden />
           Đang kiểm tra xác nhận dùng điểm… Thanh toán sẽ chờ đến khi xác nhận xong.
         </p>
-      ) : step.kind === "approve" || step.kind === "signing" ? (
-        <div className="flex flex-col gap-3 bg-muted p-4">
-          <p className="flex items-start gap-2 text-sm">
-            <ShieldCheck
-              className="mt-0.5 size-4 shrink-0 text-emerald-600"
-              aria-hidden
-            />
-            <span>
-              Xác nhận dùng{" "}
-              <strong className="tabular-nums">
-                {formatPoints(step.reservation.pointsAmount)}
-              </strong>{" "}
-              điểm để giảm{" "}
-              <strong className="tabular-nums">
-                {formatVnd(step.reservation.discountMinor)}
-              </strong>{" "}
-              cho đơn này. Tài khoản của bạn ký xác nhận ngay trên thiết bị này; cửa hàng
-              không thể tự trừ điểm nếu thiếu chữ ký.
-            </span>
-          </p>
-          <div className="flex gap-2">
-            <Button
-              onClick={() => void approve(step.reservation)}
-              disabled={step.kind === "signing"}
-            >
-              {step.kind === "signing" && (
-                <Loader2 className="animate-spin" aria-hidden />
-              )}
-              {step.kind === "signing" ? "Đang xác nhận…" : "Xác nhận"}
-            </Button>
-            <Button
-              variant="outline"
-              onClick={decline}
-              disabled={step.kind === "signing"}
-            >
-              Huỷ
-            </Button>
-          </div>
-        </div>
+      ) : step.kind === "signing" ? (
+        <p
+          role="status"
+          className="flex items-center gap-2 text-sm text-muted-foreground"
+        >
+          <Loader2 className="size-4 animate-spin" aria-hidden />
+          Hãy xác nhận trong hộp của OctaP.
+        </p>
       ) : !quote.creditAccountOpen ? (
         <p className="text-sm text-muted-foreground">
           Tài khoản điểm được mở sau lần tích điểm đầu tiên. Hãy hoàn tất một đơn hàng để

@@ -91,8 +91,6 @@ http://localhost:54323 to see the tables.
 - *Sign-in popup closes with 403:* the store's origin is not in the organization's sign-in origins.
 - *`npx supabase start` fails:* start Docker first. Podman on Windows: see the note below.
 - *Port in use:* pick another one with `-p`, and use that origin in the console too.
-- *Sandbox points from the browser:* need `@octap/browser-sdk` newer than 0.4 (the placeholder-signing
-  fix). Until it is released, check sandbox earns and redeems in the Business console instead.
 
 ### Original store: setup reference
 
@@ -176,7 +174,7 @@ RLS is on for every table. The server writes with the service role.
 Before paying, the customer can use points on a pending order. One point is worth `POINT_VALUE_MINOR` (a store setting; OctaP doesn't set it).
 
 1. `POST /api/orders/:id/redeem/reserve` with `{ points }`. The server works out the discount and calls `reservePosRedemption` under `redeem-<orderId>-<n>`. It keeps `n` while the hold is open and the amount is unchanged. It moves to the next `n` when Core released or refused the last hold, or when the amount changed and no finalize is in flight.
-2. The customer approves on their own device: `auth.signTransaction(transactionBytes)` from `@octap/browser-sdk`. The store's API key alone can never spend points. Cancelling spends nothing; Core frees an unsigned hold within 30 minutes.
+2. The customer approves on their own device: `auth.signTransaction(transactionBytes)` from `@octap/browser-sdk` shows OctaP's own confirmation over the page and signs only after the customer's click there, so the store adds no confirm step of its own. The store's API key alone can never spend points. Cancelling spends nothing; Core frees an unsigned hold within 30 minutes.
 3. `POST /api/orders/:id/redeem/finalize` with `{ digest, signature }`. Only on success does one guarded update set `points_redeemed`, `discount_minor` and `total_paid_minor`.
 4. A finalize with no answer is "checking": the server reads Core's transaction until it settles. Payment and any new amount wait until then, so the total can't change after paying.
 5. A refund reverses the earn first (`refund-<orderId>`), then gives the spent points back (`refund-redeem-<orderId>`). If the earn can't be reversed, the refund stops before the second step.
@@ -220,7 +218,7 @@ This is a POC. A real store would close these gaps first:
   - A real store keeps its own `user_id ↔ member_id` table, because OctaP has no field for a merchant's user ID.
   - It would use that table for addresses, support and order history that outlives a loyalty account.
 - **The session is kept in `sessionStorage`.**
-  - `@octap/browser-sdk` (0.4) keeps the customer's signing key in a hidden frame on OctaP's own origin, never in this page, and that frame signs only what Core prepared for this organization. The store sends no Content Security Policy; if you add one, allow the OctaP API origin in `frame-src`.
+  - `@octap/browser-sdk` (0.5) keeps the customer's signing key in a hidden frame on OctaP's own origin, never in this page, and that frame signs only what Core prepared for this organization. The store sends no Content Security Policy; if you add one, allow the OctaP API origin in `frame-src`.
   - `@octap/browser-sdk` runs with `persistence: 'session'`, so closing the tab signs the customer out. Every server call re-checks the customer token (bound to this organization, valid up to an hour) with `verifyCustomer`.
   - A real store would usually keep its own server session, issued once the token is verified, rather than send the OctaP token on every request.
 - **Payment runs in the VNPay sandbox only.**

@@ -2,15 +2,19 @@
  * Plain words for the signing failures of @octap/browser-sdk, instead of the SDK's own message. Null
  * for any other code, which the caller handles as before.
  *
- * `signing-declined` comes from the SDK release with core#274: OctaP shows the customer what they are
- * about to approve and they pressed Huỷ there. Nothing was signed or spent. Compared as a string, so
- * this builds against 0.4 too, which never throws it.
+ * OctaP shows the customer what they are about to approve: `signing-declined` is their Huỷ there, and
+ * `signing-timed-out` is no answer within 5 minutes. Nothing was signed or spent in either case.
  */
 export function signingProblem(code: string): { title: string; body: string } | null {
   if (code === "signing-declined")
     return {
       title: "Đã huỷ",
       body: "Chưa trừ gì cả. Bạn có thể thử lại khi sẵn sàng.",
+    };
+  if (code === "signing-timed-out")
+    return {
+      title: "Đã quá thời gian xác nhận",
+      body: "Chưa trừ gì cả. Hãy thử lại và xác nhận trong vòng 5 phút.",
     };
   if (code === "signing-refused")
     return {
