@@ -1,8 +1,6 @@
-# Chuẩn bị cửa hàng cho buổi bảo vệ
+# Chạy cửa hàng cho buổi bảo vệ
 
 [English version](defense-setup.en.md)
-
-Cửa hàng chạy trên máy tại `http://localhost:3002`. OctaP không gọi được vào localhost, nên lệnh `npm run demo:tunnel` tạo một địa chỉ công khai cho webhook. Địa chỉ đó chỉ nhận webhook, không mở trang nào của cửa hàng, nên ảnh và dữ liệu Uniqlo không lên internet.
 
 Mọi lệnh chạy trong PowerShell, tại thư mục cửa hàng:
 
@@ -10,45 +8,28 @@ Mọi lệnh chạy trong PowerShell, tại thư mục cửa hàng:
 cd D:\FPTU_Document\Fall25\octap-demo-uniqlo
 ```
 
-Không gửi `.env.local` cho ai và không mở file này trên màn chiếu lâu hơn cần thiết.
-
 ## 1. Cài một lần
 
-Cần có Node 24, Podman (hoặc Docker) và cloudflared.
+Cần Node 24, Podman và cloudflared.
 
 ```powershell
 npm install
 podman machine start
 npx supabase start
-```
-
-Nếu chưa có `.env.local`:
-
-```powershell
 Copy-Item .env.example .env.local
 npx supabase status -o env
-notepad .env.local
 ```
 
-Điền trong `.env.local`:
-
-| Biến | Giá trị |
-|---|---|
-| `SUPABASE_URL` | `API_URL` từ lệnh trên |
-| `SUPABASE_SERVICE_ROLE_KEY` | `SERVICE_ROLE_KEY` từ lệnh trên |
-| `NEXT_PUBLIC_SHOW_INSPECTOR` | `true` (khung nhật ký bên phải) |
-| `STORE_URL` | `http://localhost:3002` |
-| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | Tuỳ chọn, để gửi email lên hạng thật |
-
-Để trống ba dòng OctaP, vì trên sân khấu mới dán:
+Mở `.env.local`, điền:
 
 ```
-NEXT_PUBLIC_OCTAP_ORG_ID=
-OCTAP_API_KEY=
-OCTAP_WEBHOOK_SECRET=
+SUPABASE_URL=                  # API_URL ở lệnh trên
+SUPABASE_SERVICE_ROLE_KEY=     # SERVICE_ROLE_KEY ở lệnh trên
+NEXT_PUBLIC_SHOW_INSPECTOR=true
+STORE_URL=http://localhost:3002
 ```
 
-Nạp sản phẩm rồi build:
+Ba dòng OctaP (`NEXT_PUBLIC_OCTAP_ORG_ID`, `OCTAP_API_KEY`, `OCTAP_WEBHOOK_SECRET`) để trống, lúc demo mới dán.
 
 ```powershell
 npx supabase migration up
@@ -56,84 +37,78 @@ node --env-file=.env.local scripts/local/import-clone-catalog.mjs
 npm run build
 ```
 
-Chỉ build lại khi code thay đổi hoặc khi đổi `NEXT_PUBLIC_SHOW_INSPECTOR`.
+## 2. Mỗi lần tập hoặc demo
 
-## 2. Sáng hôm bảo vệ
+**Cửa sổ 1: database, xoá dữ liệu lần trước**
 
-1. Cắm sạc, tắt chế độ ngủ, kiểm tra mạng.
-2. Bật database. Dữ liệu cũ vẫn giữ nguyên.
+```powershell
+podman machine start
+npx supabase start
+podman exec supabase_db_octap-demo psql -U postgres -c "truncate orders, octap_ops, octap_webhook_events, customer_emails cascade;"
+node --env-file=.env.local scripts/local/import-clone-catalog.mjs
+```
 
-   ```powershell
-   podman machine start
-   npx supabase stop
-   npx supabase start
-   ```
+Lệnh `truncate` xoá mọi đơn hàng, giữ sản phẩm. Lệnh sau nạp lại tồn kho. Không dùng `npx supabase db reset`.
 
-3. Cửa sổ PowerShell thứ nhất, chạy cửa hàng:
+**Cửa sổ 2: tunnel (giữ mở suốt buổi)**
 
-   ```powershell
-   npm run start -- -p 3002
-   ```
+```powershell
+npm run demo:tunnel
+```
 
-4. Cửa sổ thứ hai, bật tunnel:
+Chép dòng `https://….trycloudflare.com/api/octap/webhook`. Đóng cửa sổ hoặc chạy lại thì địa chỉ đổi.
 
-   ```powershell
-   npm run demo:tunnel
-   ```
+**Cửa sổ 3: cửa hàng**
 
-   Nếu Cloudflare chưa trả địa chỉ, lệnh tự thử lại tối đa 6 lần. Chép dòng `https://….trycloudflare.com/api/octap/webhook` vào ghi chú. **Không đóng cửa sổ này.** Mỗi lần chạy lại, địa chỉ sẽ đổi.
+```powershell
+npm run build              # chỉ khi code hoặc package vừa đổi
+npm run start -- -p 3002
+```
 
-5. Mở `http://localhost:3002`. Cửa hàng phải có ảnh sản phẩm và **chưa** có nút đăng nhập.
-6. Mở sẵn `.env.local` bằng Notepad, các tab console, và hộp thư của chủ doanh nghiệp.
-7. Cho phép pop-up cho `localhost:3002` trong trình duyệt.
+Mở `http://localhost:3002`: có sản phẩm, chưa có nút đăng nhập. Cho phép pop-up cho `localhost:3002`.
 
-## 3. Trên sân khấu (Script 3.2.1)
+## 3. Nối cửa hàng với tổ chức mới
 
-1. Tạo API key, dán vào `OCTAP_API_KEY=`.
-2. Webhook → Thêm endpoint → dán địa chỉ đã chép ở mục 2 → Mọi sự kiện. Dán signing secret vào `OCTAP_WEBHOOK_SECRET=`.
-3. Cài đặt → Nguồn đăng nhập → thêm `http://localhost:3002` → Thêm → **Lưu**.
-4. Dán ID tổ chức vào `NEXT_PUBLIC_OCTAP_ORG_ID=`, rồi lưu file (Ctrl+S).
-5. Ở cửa sổ cửa hàng: Ctrl+C, rồi `npm run start -- -p 3002`. Không cần build lại.
-6. Tải lại trang: nút đăng nhập xuất hiện.
-7. Console → Webhook → Gửi thử. Phải làm sau bước 5, vì cửa hàng cần có secret mới. Mỗi lần gửi thử cách nhau ít nhất 10 giây.
+Mỗi lần dùng cùng tài khoản Owner tạo một tổ chức mới (WF-01, có mua gói Starter).
 
-Khi mua hàng, ba đơn dưới đây khớp với kịch bản và còn đủ mọi size:
+1. API key → Tạo key → dán vào `OCTAP_API_KEY=`.
+2. Webhook → Thêm endpoint → dán địa chỉ tunnel → Mọi sự kiện → dán signing secret vào `OCTAP_WEBHOOK_SECRET=`.
+3. Cài đặt → Nguồn đăng nhập → thêm `http://localhost:3002` → **Lưu**.
+4. Dán ID tổ chức vào `NEXT_PUBLIC_OCTAP_ORG_ID=`, lưu file.
+5. Cửa sổ 3: Ctrl+C, rồi `npm run start -- -p 3002`.
+6. Console → Webhook → **Gửi thử** (cách nhau ít nhất 10 giây).
 
-| Đơn | Sản phẩm | Giá | Kết quả |
-|---|---|---|---|
-| 1. Tích điểm, lên hạng | [DRY-EX Áo Hoodie Chống Tia UV](http://localhost:3002/products/m015) | 588.000 ₫ | 5.880 điểm, lên Gold |
-| 2. Dùng điểm | [Quần Dài Xếp Ly Dáng Relax](http://localhost:3002/products/b016) | 588.000 ₫ | Bấm **Tối đa** (5.880 điểm), giảm 5.880 ₫ |
-| 3. Dùng voucher | [Quần Jeans Baggy](http://localhost:3002/products/b015) | 784.000 ₫ | Giảm 30.000 ₫ |
+Khách: dùng một tài khoản Google khác tài khoản Owner. Ở tổ chức mới, khách bắt đầu lại từ 0 điểm.
 
-Tập nhiều lần mà hết hàng thì chạy lại lệnh nạp sản phẩm ở mục 1 để đưa tồn kho về như cũ. Đơn hàng không bị xoá.
+## 4. Ba đơn trong kịch bản
 
-Lưu ý:
+Size M, số lượng 1. Số điểm tính theo luật 1 điểm = 1 ₫, hoàn 1%.
 
-- Với luật 100.000 ₫ = 1.000 điểm, đơn đầu cần ít nhất **500.000 ₫ tiền hàng** (chưa tính phí giao) để lên Gold (5.000 điểm).
-- Voucher ở WF-03 cần 3.000 điểm, lấy từ điểm của đơn 2. Chờ điểm đơn 2 được xác nhận rồi mới đổi voucher.
-- Sau khi bấm Huỷ lúc dùng điểm, chọn lại **đúng số điểm cũ**. Điểm đang giữ có thể mất tới 30 phút mới về lại.
+| Đơn | Sản phẩm | Ghi chú |
+|---|---|---|
+| 1 | [m015, 588.000 ₫](http://localhost:3002/products/m015) | 5.880 điểm, lên Gold |
+| 2 | [b016, 588.000 ₫](http://localhost:3002/products/b016) | Dùng điểm: bấm **Tối đa** |
+| 3 | [b015, 784.000 ₫](http://localhost:3002/products/b015) | Dùng voucher 30.000 ₫ |
 
-## 4. Làm lại giữa các lần tập
+- Chờ điểm đơn 2 **đã xác nhận** rồi mới đổi voucher.
+- Bấm Huỷ ở hộp OctaP thì dùng lại điểm **ngay trên đơn đó**. Đừng thanh toán rồi sang đơn khác: điểm bị giữ tới 30 phút.
 
-1. Xoá giá trị của ba dòng OctaP trong `.env.local`, rồi lưu.
-2. Đóng tab cửa hàng để đăng xuất khách.
-3. Khởi động lại cửa hàng (Ctrl+C, `npm run start -- -p 3002`).
-4. Trong tổ chức cũ, tắt webhook cũ.
-5. Tạo tổ chức mới cho lần tập sau.
+## 5. Tập xong
 
-Không cần gỡ `http://localhost:3002` khỏi tổ chức cũ: localhost dùng được cho nhiều tổ chức cùng lúc. Không chạy `npx supabase db reset`, vì lệnh đó xoá hết đơn hàng và sản phẩm.
+1. Tắt webhook của tổ chức vừa dùng.
+2. Xoá giá trị ba dòng OctaP trong `.env.local`.
+3. Đăng xuất khách, hoặc dùng cửa sổ ẩn danh cho khách.
 
-## 5. Sửa nhanh
+Tắt hết: Ctrl+C ở cửa sổ 2 và 3, rồi `npx supabase stop` và `podman machine stop`.
+
+## 6. Sửa nhanh
 
 | Hiện tượng | Cách xử lý |
 |---|---|
 | Không có nút đăng nhập | Thiếu ID tổ chức, hoặc chưa lưu file, chưa khởi động lại |
-| Cửa sổ đăng nhập báo 403 | Kiểm tra `http://localhost:3002` trong Nguồn đăng nhập: đúng `http`, không có `/` cuối, đã bấm Lưu |
-| Cửa sổ đăng nhập không mở | Cho phép pop-up cho `localhost:3002` |
-| Gửi thử báo 503 | Chưa dán `OCTAP_WEBHOOK_SECRET` hoặc chưa khởi động lại |
-| Gửi thử báo 400 | Secret sai. Dán lại, lưu, khởi động lại |
+| Đăng nhập báo 403 | Nguồn đăng nhập phải đúng `http://localhost:3002` và đã bấm Lưu |
+| Gửi thử báo 503 / 400 | Thiếu hoặc sai secret. Dán lại, lưu, khởi động lại |
 | Gửi thử báo 502 | Cửa hàng chưa chạy ở cổng 3002 |
-| Gửi thử không kết nối được | Tunnel đã tắt. Không sửa được địa chỉ của endpoint cũ, nên chạy lại `npm run demo:tunnel`, thêm endpoint mới với địa chỉ mới, dán secret mới, khởi động lại |
-| Tunnel không lên | Đổi mạng (4G). Nếu vẫn lỗi, bỏ qua Gửi thử: đăng nhập, tích điểm và dùng điểm không đi qua tunnel |
-| Không tải được sản phẩm | Làm lại bước 2 của mục 2 |
-| Cổng 3002 đang bận | Đóng cửa sổ cửa hàng cũ. Không đổi sang cổng khác, vì Nguồn đăng nhập phải khớp cổng |
+| Gửi thử không kết nối được | Tunnel đã tắt. Chạy lại tunnel, thêm endpoint mới, dán secret mới, khởi động lại |
+| Không tải được sản phẩm | Chạy lại cửa sổ 1 (hai lệnh đầu) |
+| Cổng 3002 bận | Đóng cửa hàng cũ. Không đổi cổng |
