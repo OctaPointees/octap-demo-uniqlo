@@ -92,7 +92,7 @@ Size M, quantity 1. Points assume the rule 1 point = 1 ₫, 1% back.
 
 - Wait until order 2's points are **confirmed** before getting the voucher.
 - Order 3: choose the voucher, then **Pay**; the OctaP box shows again.
-- After Cancel in OctaP's box, press Pay again **with the same points**. A different amount or another order leaves the old points held for up to 30 minutes.
+- After Cancel in OctaP's box, the order page shows a **Chờ xác nhận OctaP** card (waiting for OctaP): **Ký lại** (sign again) to go on, or **Huỷ** (cancel) to free the points at once.
 
 ## 5. After a rehearsal
 

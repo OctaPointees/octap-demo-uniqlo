@@ -92,7 +92,7 @@ Size M, số lượng 1. Số điểm tính theo luật 1 điểm = 1 ₫, hoàn
 
 - Chờ điểm đơn 2 **đã xác nhận** rồi mới đổi voucher.
 - Đơn 3: chọn voucher rồi **Thanh toán**, hộp OctaP hiện ra lần nữa.
-- Bấm Huỷ ở hộp OctaP thì bấm Thanh toán lại **với đúng số điểm cũ**. Đổi số điểm hoặc sang đơn khác thì điểm cũ bị giữ tới 30 phút.
+- Bấm Huỷ ở hộp OctaP thì trang đơn hiện thẻ **Chờ xác nhận OctaP**: bấm **Ký lại** để làm tiếp, hoặc **Huỷ** để trả điểm ngay.
 
 ## 5. Tập xong
 
