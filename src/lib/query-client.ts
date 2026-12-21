@@ -12,6 +12,8 @@ export const queryKeys = {
   /** The order list; one order's key starts with it, so invalidating the list refreshes both. */
   orders: (memberId: string) => ["member", memberId, "orders"] as const,
   order: (memberId: string, orderId: string) => ["member", memberId, "orders", orderId] as const,
+  /** What an earlier Pay left waiting in OctaP; under the order, so refreshing the order refreshes it. */
+  octapPending: (memberId: string, orderId: string) => ["member", memberId, "orders", orderId, "octap-pending"] as const,
   activity: (memberId: string) => ["member", memberId, "activity"] as const,
   myVouchers: (memberId: string) => ["member", memberId, "vouchers"] as const,
   /** The program's earn rate and any live campaign boost: the same for everyone. */

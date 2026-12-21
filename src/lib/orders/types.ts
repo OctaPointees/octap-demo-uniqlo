@@ -197,3 +197,14 @@ export type RedeemErrorCode =
   | "checking"
   | "license"
   | "octap_error";
+
+/**
+ * What an earlier Pay left waiting for the customer's confirmation in OctaP: points held, vouchers
+ * prepared, or both. Null when nothing is waiting.
+ */
+export interface OctapPending {
+  /** The points held for this order, or null when none are. */
+  heldPoints: number | null;
+  /** True when the order's vouchers wait for the customer's signature. */
+  vouchers: boolean;
+}

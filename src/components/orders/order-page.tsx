@@ -11,6 +11,7 @@ import { useAuth } from "@/components/auth/auth-provider";
 import { useRefreshMember } from "@/components/auth/member-provider";
 import { EarnEstimateCard } from "@/components/orders/earn-estimate-card";
 import { EarnNotice } from "@/components/orders/earn-notice";
+import { OctapPendingCard } from "@/components/orders/octap-pending-card";
 import { OrderTimeline } from "@/components/orders/order-timeline";
 import {
   confirmRewards,
@@ -30,7 +31,13 @@ import { api, ApiError } from "@/lib/api";
 import { formatVnd } from "@/lib/money";
 import { CheckoutSteps } from "@/components/checkout/checkout-view";
 import { STATUS_LABEL } from "@/lib/orders/labels";
-import type { OrderStatus, OrderView, PayResponse } from "@/lib/orders/types";
+import { payProblem } from "@/lib/orders/pay-errors";
+import type {
+  OctapPending,
+  OrderStatus,
+  OrderView,
+  PayResponse,
+} from "@/lib/orders/types";
 import { signingProblem } from "@/lib/octap/signing-errors";
 import { formatPoints } from "@/lib/points";
 import { queryKeys } from "@/lib/query-client";
@@ -65,6 +72,11 @@ function messageOf(error: unknown): string {
   const problem =
     error instanceof OctapAuthError ? signingProblem(error.code) : null;
   if (problem) return `${problem.title}. ${problem.body}`;
+  if (error instanceof ApiError) {
+    const code = (error.body as { error?: string } | null)?.error;
+    const text = payProblem(code);
+    if (text) return text;
+  }
   return error instanceof Error ? error.message : String(error);
 }
 
@@ -101,6 +113,17 @@ function SignedInOrder({ orderId }: { orderId: string }) {
       query.state.data && needsPolling(query.state.data) ? POLL_MS : false,
   });
   const order = orderQuery.data ?? null;
+  // a Pay left unconfirmed in OctaP: shown as waiting, with sign again and cancel
+  const pendingQuery = useQuery({
+    queryKey: queryKeys.octapPending(memberId, orderId),
+    queryFn: () =>
+      api.get<{ pending: OctapPending | null }>(
+        `/api/orders/${orderId}/octap-pending`,
+      ),
+    enabled: order?.status === "pending",
+  });
+  const octapPending =
+    order?.status === "pending" ? (pendingQuery.data?.pending ?? null) : null;
   const loadError = orderQuery.error
     ? {
         status:
@@ -134,6 +157,9 @@ function SignedInOrder({ orderId }: { orderId: string }) {
   const [redeeming, setRedeeming] = useState(false);
   const [usingVoucher, setUsingVoucher] = useState(false);
   const [retrying, setRetrying] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  // bumped after a cancel, so the points panel reads the freed balance again
+  const [cancelled, setCancelled] = useState(0);
   // a click is ignored while another request for the same action is in flight
   const inFlight = useRef(false);
 
@@ -157,7 +183,8 @@ function SignedInOrder({ orderId }: { orderId: string }) {
     lastEarnState.current = earnState;
   }, [earnState, refreshMember]);
 
-  async function pay() {
+  /** `heldPoints`: sign again the hold an earlier Pay left unconfirmed, for the same points. */
+  async function pay(heldPoints?: number) {
     if (inFlight.current) return;
     inFlight.current = true;
     setPaying(true);
@@ -165,7 +192,9 @@ function SignedInOrder({ orderId }: { orderId: string }) {
     try {
       // points already on the order (an earlier Pay) are not reserved again
       const points =
-        order && order.discountMinor === 0 ? pointsChoice.points : 0;
+        order && order.discountMinor === 0
+          ? (heldPoints ?? pointsChoice.points)
+          : 0;
       if (
         order &&
         (points > 0 || order.vouchers.some((v) => v.state === "selected"))
@@ -192,6 +221,25 @@ function SignedInOrder({ orderId }: { orderId: string }) {
       inFlight.current = false;
       setPaying(false);
       setPayStep("paying");
+    }
+  }
+
+  async function cancelPending() {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setCancelling(true);
+    setActionError(null);
+    try {
+      await api(`/api/orders/${orderId}/octap-pending`, { method: "DELETE" });
+      setCancelled((n) => n + 1);
+      void refreshMember();
+    } catch (error) {
+      handleError(error);
+      setActionError(messageOf(error));
+    } finally {
+      inFlight.current = false;
+      setCancelling(false);
+      load();
     }
   }
 
@@ -431,6 +479,17 @@ function SignedInOrder({ orderId }: { orderId: string }) {
 
           {canPay && (
             <section className={`flex flex-col gap-4`} aria-label="Thanh toán">
+              {octapPending && !paying && (
+                <OctapPendingCard
+                  pending={octapPending}
+                  onSignAgain={() =>
+                    void pay(octapPending.heldPoints ?? undefined)
+                  }
+                  onCancel={() => void cancelPending()}
+                  cancelling={cancelling}
+                  disabled={redeeming || usingVoucher}
+                />
+              )}
               {/* vouchers are chosen before points; chosen ones can be removed until Pay uses them */}
               {order.status === "pending" &&
                 (order.vouchers.some((v) => v.state === "selected") ||
@@ -448,10 +507,10 @@ function SignedInOrder({ orderId }: { orderId: string }) {
                 !usingVoucher && (
                   <RedeemPanel
                     // vouchers change what points can cover: start the panel over
-                    key={
+                    key={`${
                       order.vouchers.map((v) => v.ownershipId).join(",") ||
                       "no-voucher"
-                    }
+                    }:${cancelled}`}
                     orderId={order.id}
                     onApplied={setOrder}
                     onChange={setPointsChoice}

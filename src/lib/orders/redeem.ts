@@ -263,15 +263,18 @@ export async function getRedeemQuote(orderId: string, memberId: string): Promise
     state = order.discount_minor > 0 ? "applied" : settled.checking ? "checking" : "open";
   }
 
-  const balance = await getOctapClient().getBalance(memberId);
-  const coverable = Math.floor(goodsAfterVoucher(order) / pointValue);
-  const maxPoints = state === "open" ? Math.max(0, Math.min(balance.confirmedBalance, coverable)) : 0;
-
   // an unsigned hold still keeps its points for a while; say so instead of a smaller balance
   let heldPoints: number | null = null;
   if (state === "open" && latest && latest.status === "PENDING" && reserveResponse(latest)?.digest) {
     if (Date.now() - Date.parse(latest.created_at) < HOLD_RELEASE_MS) heldPoints = reserveRequest(latest).pointsAmount;
   }
+
+  const balance = await getOctapClient().getBalance(memberId);
+  const coverable = Math.floor(goodsAfterVoucher(order) / pointValue);
+  // Core counts held points in the confirmed balance but won't hold them twice: another amount fits
+  // only in what is left. The held amount itself is signed again from the order page ("Ký lại").
+  const free = balance.confirmedBalance - (heldPoints ?? 0);
+  const maxPoints = state === "open" ? Math.max(0, Math.min(free, coverable)) : 0;
 
   return {
     state,
@@ -447,4 +450,47 @@ export async function finalizeRedemption(orderId: string, memberId: string, body
   await applyDiscount(order, reserve);
   await setOpStatus(reserve, "CONFIRMED");
   return getOrderView(order.id);
+}
+
+// ---------------------------------------------------------------------------
+// An unsigned hold: shown as waiting, signed again or cancelled
+// ---------------------------------------------------------------------------
+
+/**
+ * The order's points hold that an earlier Pay reserved and the customer never signed, while Core
+ * still keeps its points. Pay again reuses it (same key, same amount).
+ */
+export async function unsignedHold(order: OrderRow): Promise<OctapOpRow | null> {
+  if (order.status !== "pending" || order.discount_minor > 0) return null;
+  const ops = await loadRedeemOps(order.id);
+  const latest = ops.reserves.at(-1);
+  if (!latest || latest.status !== "PENDING" || !reserveResponse(latest)?.digest) return null;
+  if (spendInFlight(latest, ops)) return null;
+  if (Date.now() - Date.parse(latest.created_at) >= HOLD_RELEASE_MS) return null;
+  return latest;
+}
+
+/** The points an unsigned hold keeps. */
+export const heldPointsOf = (hold: OctapOpRow): number => reserveRequest(hold).pointsAmount;
+
+/**
+ * Cancels an unsigned hold: Core gives its points back at once. The next Pay reserves under a new
+ * key. A 409 means the customer signed after all: the spend is checked as usual.
+ */
+export async function cancelUnsignedHold(hold: OctapOpRow): Promise<void> {
+  const transactionId = hold.transaction_id ?? reserveResponse(hold)?.transactionId;
+  if (!transactionId) throw new RedeemError(502, "octap_error", "OctaP did not return the hold to cancel.");
+  try {
+    await getOctapClient().cancelRedemption(transactionId);
+  } catch (error) {
+    if (error instanceof OctaApiError && error.statusCode === 404) {
+      await setOpStatus(hold, "FAILED"); // already released
+      return;
+    }
+    if (error instanceof OctaApiError && error.statusCode === 409) {
+      throw new RedeemError(409, "checking", "The points were already confirmed in OctaP and are being checked.");
+    }
+    throw new RedeemError(502, "octap_error", "Could not cancel the held points. Try again.");
+  }
+  await setOpStatus(hold, "FAILED");
 }
