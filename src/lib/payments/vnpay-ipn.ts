@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getVnpayEnv } from "@/lib/env";
+import { returnRewardsOfFailedOrderLater } from "@/lib/orders/failed-payment";
 import { markPaidAndEarn, releaseOrderStock, type OrderRow } from "@/lib/orders/service";
 import { IPN_REPLY, readResult, verifySignature, vnpParams, type IpnReply } from "@/lib/payments/vnpay-sign";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
@@ -14,7 +15,8 @@ import { getSupabaseAdmin } from "@/lib/supabase/server";
  * 3. An order no longer awaiting payment → 02, so VNPay stops retrying. A paid order
  *    still gets `markPaidAndEarn`, which only makes sure its single earn exists.
  * 4. Paid (`vnp_ResponseCode` and `vnp_TransactionStatus` both 00) → `markPaidAndEarn`.
- *    Anything else (cancelled, failed) → `payment_failed`, no earn. Both reply 00.
+ *    Anything else (cancelled, failed) → `payment_failed`, no earn, and the points and vouchers spent
+ *    at Pay are given back after the reply. Both reply 00.
  *
  * A repeated or concurrent IPN can't earn twice: `awaiting_payment → paid` is one
  * conditional update, and the earn runs under the order's own key (`earn-<orderId>`).
@@ -82,5 +84,7 @@ export async function handleVnpayIpn(query: URLSearchParams): Promise<IpnReply> 
   if (failError) throw new Error(`Could not mark order ${order.id} payment_failed: ${failError.message}`);
   // The order took its stock when the customer paid; nothing was sold, so it goes back.
   await releaseOrderStock(order.id);
+  // So were the points and vouchers spent at Pay: given back after the reply, retried by the sweep.
+  returnRewardsOfFailedOrderLater(order.id);
   return IPN_REPLY.ok;
 }

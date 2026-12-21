@@ -1,5 +1,6 @@
 import "server-only";
 
+import { sweepFailedOrdersLater } from "@/lib/orders/failed-payment";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 
 /** A pending order's hold (Pay started, the voucher step never finished) lasts this long. */
@@ -12,7 +13,8 @@ export const AWAITING_PAYMENT_HOLD = "30 minutes";
  * holds older than {@link PENDING_HOLD}, and orders at the provider older than
  * {@link AWAITING_PAYMENT_HOLD}, which become `payment_failed`. Run before stock is read or taken,
  * so an abandoned checkout of the last unit doesn't sell it out for good. Best effort: a failure is
- * logged and the caller carries on with the stock as it stands.
+ * logged and the caller carries on with the stock as it stands. The points and vouchers of orders it
+ * fails are given back after the response (`sweepFailedOrdersLater`).
  */
 export async function releaseStaleHolds(): Promise<void> {
   const { error } = await getSupabaseAdmin().rpc("release_stale_holds", {
@@ -20,4 +22,5 @@ export async function releaseStaleHolds(): Promise<void> {
     p_awaiting_after: AWAITING_PAYMENT_HOLD,
   });
   if (error) console.error(`release_stale_holds failed: ${error.message}`);
+  sweepFailedOrdersLater();
 }
