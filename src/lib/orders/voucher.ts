@@ -1,9 +1,10 @@
 import "server-only";
 
-import type { VoucherOwnershipDto } from "@octap/sdk";
+import { OctaApiError, type VoucherOwnershipDto } from "@octap/sdk";
 
-import { recordOp } from "@/lib/octap/ops";
+import { recordOp, type OctapOpRow } from "@/lib/octap/ops";
 import { getOctapClient } from "@/lib/octap/server";
+import { statusGuard } from "@/lib/octap/status";
 import { assertNoRedemptionInFlight } from "@/lib/orders/redeem";
 import {
   getOrderView,
@@ -362,4 +363,49 @@ async function confirmUsed(order: OrderRow): Promise<void> {
 export async function settleOrderVoucher(order: OrderRow): Promise<void> {
   if (!hasSelectedVouchers(order) || order.status !== "pending") return;
   if (await allUsedForThisOrder(order)) await confirmUsed(order);
+}
+
+/**
+ * The order's voucher use that an earlier Pay prepared and the customer never signed. Pay again
+ * reuses it (same key).
+ */
+export async function unsignedVoucherUse(order: OrderRow): Promise<OctapOpRow | null> {
+  if (order.status !== "pending" || !hasSelectedVouchers(order)) return null;
+  const { data, error } = await getSupabaseAdmin()
+    .from("octap_ops")
+    .select("*")
+    .eq("order_id", order.id)
+    .eq("kind", "voucher_use")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .returns<OctapOpRow[]>();
+  if (error) throw new Error(`Could not read the voucher use of order ${order.id}: ${error.message}`);
+  const latest = data?.[0];
+  const response = (latest?.response ?? null) as { digest?: unknown } | null;
+  if (!latest || latest.status !== "AVAILABLE" || typeof response?.digest !== "string") return null;
+  return latest;
+}
+
+/**
+ * Cancels an unsigned voucher use: its vouchers can be used again at once, and stay on the order.
+ * The next Pay prepares a new use. A 409 means the customer signed after all.
+ */
+export async function cancelUnsignedVoucherUse(use: OctapOpRow): Promise<void> {
+  try {
+    await getOctapClient().cancelVoucherUse({ idempotencyKey: use.idempotency_key });
+  } catch (error) {
+    // a use that already ended unsigned has nothing left to cancel
+    if (!isPrepareAgain(error)) {
+      if (error instanceof OctaApiError && error.statusCode === 409) {
+        throw new OrderError(409, "confirming", "The vouchers were already confirmed in OctaP and are being checked.");
+      }
+      throw new OrderError(409, "cancel_failed", "Could not cancel the held vouchers. Try again.");
+    }
+  }
+  const { error } = await getSupabaseAdmin()
+    .from("octap_ops")
+    .update({ status: "CANCELLED" })
+    .eq("id", use.id)
+    .or(statusGuard("CANCELLED", "call"));
+  if (error) console.error(`Could not set op ${use.id} to CANCELLED`, error.message);
 }
