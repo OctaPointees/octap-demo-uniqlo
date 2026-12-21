@@ -12,9 +12,15 @@ import { useRefreshMember } from "@/components/auth/member-provider";
 import { EarnEstimateCard } from "@/components/orders/earn-estimate-card";
 import { EarnNotice } from "@/components/orders/earn-notice";
 import { OrderTimeline } from "@/components/orders/order-timeline";
-import { RedeemPanel } from "@/components/orders/redeem-panel";
+import {
+  confirmRewards,
+  type RewardsStep,
+} from "@/components/orders/pay-with-rewards";
+import {
+  RedeemPanel,
+  type PointsChoice,
+} from "@/components/orders/redeem-panel";
 import { RefundButton } from "@/components/orders/refund-button";
-import { spendOrderVoucher } from "@/components/orders/spend-order-voucher";
 import { VoucherPanel } from "@/components/orders/voucher-panel";
 import { StatusPill, type PillTone } from "@/components/rewards/status-pill";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -56,7 +62,8 @@ function needsPolling(order: OrderView): boolean {
 }
 
 function messageOf(error: unknown): string {
-  const problem = error instanceof OctapAuthError ? signingProblem(error.code) : null;
+  const problem =
+    error instanceof OctapAuthError ? signingProblem(error.code) : null;
   if (problem) return `${problem.title}. ${problem.body}`;
   return error instanceof Error ? error.message : String(error);
 }
@@ -116,11 +123,14 @@ function SignedInOrder({ orderId }: { orderId: string }) {
   );
   const [actionError, setActionError] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
-  // Pay with a selected voucher first signs its use, then confirms it on-chain, then pays
-  const [payStep, setPayStep] = useState<"signing" | "confirming" | "paying">(
-    "paying",
-  );
-  // a points redemption under way holds back payment, so the total can't change after paying
+  // Pay with points or vouchers: OctaP asks once for all of them, they settle, then the order is paid
+  const [payStep, setPayStep] = useState<RewardsStep | "paying">("paying");
+  // the points chosen for Pay; nothing is reserved until then
+  const [pointsChoice, setPointsChoice] = useState<PointsChoice>({
+    points: 0,
+    discountMinor: 0,
+  });
+  // an earlier redemption still being checked holds back payment, so the total can't change after paying
   const [redeeming, setRedeeming] = useState(false);
   const [usingVoucher, setUsingVoucher] = useState(false);
   const [retrying, setRetrying] = useState(false);
@@ -153,9 +163,16 @@ function SignedInOrder({ orderId }: { orderId: string }) {
     setPaying(true);
     setActionError(null);
     try {
-      if (order?.vouchers.some((v) => v.state === "selected")) {
-        if (!auth) throw new Error("Hãy đăng nhập lại để dùng voucher.");
-        setOrder(await spendOrderVoucher(auth, orderId, setPayStep));
+      // points already on the order (an earlier Pay) are not reserved again
+      const points =
+        order && order.discountMinor === 0 ? pointsChoice.points : 0;
+      if (
+        order &&
+        (points > 0 || order.vouchers.some((v) => v.state === "selected"))
+      ) {
+        if (!auth)
+          throw new Error("Hãy đăng nhập lại để dùng điểm và voucher.");
+        setOrder(await confirmRewards(auth, order, points, setPayStep));
       }
       setPayStep("paying");
       const result = await api.post<PayResponse>(`/api/orders/${orderId}/pay`);
@@ -261,7 +278,11 @@ function SignedInOrder({ orderId }: { orderId: string }) {
               {STATUS_LABEL[order.status]}
             </StatusPill>
           </div>
-          <CheckoutSteps current={order.status === "paid" || order.status === "refunded" ? 2 : 1} />
+          <CheckoutSteps
+            current={
+              order.status === "paid" || order.status === "refunded" ? 2 : 1
+            }
+          />
           <RefundButton
             orderId={order.id}
             status={order.status}
@@ -347,7 +368,10 @@ function SignedInOrder({ orderId }: { orderId: string }) {
                 </dd>
               </div>
               {order.vouchers.map((voucher) => (
-                <div key={voucher.ownershipId} className="flex justify-between gap-4">
+                <div
+                  key={voucher.ownershipId}
+                  className="flex justify-between gap-4"
+                >
                   <dt className="text-muted-foreground">
                     Voucher ({voucher.title})
                     {voucher.state === "selected" &&
@@ -410,7 +434,8 @@ function SignedInOrder({ orderId }: { orderId: string }) {
               {/* vouchers are chosen before points; chosen ones can be removed until Pay uses them */}
               {order.status === "pending" &&
                 (order.vouchers.some((v) => v.state === "selected") ||
-                  (order.discountMinor === 0 && order.vouchers.length === 0)) && (
+                  (order.discountMinor === 0 &&
+                    order.vouchers.length === 0)) && (
                   <VoucherPanel
                     order={order}
                     onChange={setOrder}
@@ -429,7 +454,9 @@ function SignedInOrder({ orderId }: { orderId: string }) {
                     }
                     orderId={order.id}
                     onApplied={setOrder}
+                    onChange={setPointsChoice}
                     onBusyChange={setRedeeming}
+                    disabled={paying}
                   />
                 )}
               <Button
@@ -444,15 +471,25 @@ function SignedInOrder({ orderId }: { orderId: string }) {
                   <CreditCard aria-hidden />
                 )}
                 {paying
-                  ? payStep === "signing"
-                    ? "Đang dùng voucher…"
+                  ? payStep === "preparing"
+                    ? "Đang chuẩn bị…"
                     : payStep === "confirming"
-                      ? "Đang xác minh voucher…"
-                      : "Đang thanh toán…"
+                      ? "Xác nhận trong hộp OctaP…"
+                      : payStep === "settling"
+                        ? "Đang xác minh điểm và voucher…"
+                        : "Đang thanh toán…"
                   : order.status === "awaiting_payment"
                     ? "Tiếp tục thanh toán"
-                    : `Thanh toán ${formatVnd(order.chargeMinor)}`}
+                    : `Thanh toán ${formatVnd(order.chargeMinor - (order.discountMinor === 0 ? pointsChoice.discountMinor : 0))}`}
               </Button>
+              {order.status === "pending" &&
+                ((order.discountMinor === 0 && pointsChoice.points > 0) ||
+                  order.vouchers.some((v) => v.state === "selected")) && (
+                  <p className="text-center text-sm text-muted-foreground">
+                    OctaP sẽ hỏi bạn xác nhận điểm và voucher một lần khi thanh
+                    toán.
+                  </p>
+                )}
               {order.paymentProvider !== "vnpay" && (
                 <p className="text-center text-sm text-muted-foreground">
                   Thanh toán mô phỏng: không trừ tiền thật.
@@ -475,7 +512,8 @@ function SignedInOrder({ orderId }: { orderId: string }) {
                 Tiến trình
               </h2>
               <p className="text-sm text-muted-foreground">
-                Điểm được cộng theo số tiền đã trả, sau khi thanh toán thành công.
+                Điểm được cộng theo số tiền đã trả, sau khi thanh toán thành
+                công.
               </p>
             </header>
             <OrderTimeline order={order} />
