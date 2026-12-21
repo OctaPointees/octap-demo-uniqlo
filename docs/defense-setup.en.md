@@ -87,11 +87,12 @@ Size M, quantity 1. Points assume the rule 1 point = 1 ₫, 1% back.
 | Order | Product | Note |
 |---|---|---|
 | 1 | [m015, 588,000 ₫](http://localhost:3002/products/m015) | 5,880 points, reaches Gold |
-| 2 | [b016, 588,000 ₫](http://localhost:3002/products/b016) | Use points: click **Tối đa** (maximum) |
+| 2 | [b016, 588,000 ₫](http://localhost:3002/products/b016) | Click **Tối đa** (maximum), then **Pay**: one OctaP box confirms the points |
 | 3 | [b015, 784,000 ₫](http://localhost:3002/products/b015) | Use the 30,000 ₫ voucher |
 
 - Wait until order 2's points are **confirmed** before getting the voucher.
-- After Cancel in OctaP's box, use points again **on the same order**. Don't pay and move to another order: the points stay held for up to 30 minutes.
+- Order 3: choose the voucher, then **Pay**; the OctaP box shows again.
+- After Cancel in OctaP's box, press Pay again **with the same points**. A different amount or another order leaves the old points held for up to 30 minutes.
 
 ## 5. After a rehearsal
 

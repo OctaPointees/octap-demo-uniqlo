@@ -87,11 +87,12 @@ Size M, số lượng 1. Số điểm tính theo luật 1 điểm = 1 ₫, hoàn
 | Đơn | Sản phẩm | Ghi chú |
 |---|---|---|
 | 1 | [m015, 588.000 ₫](http://localhost:3002/products/m015) | 5.880 điểm, lên Gold |
-| 2 | [b016, 588.000 ₫](http://localhost:3002/products/b016) | Dùng điểm: bấm **Tối đa** |
+| 2 | [b016, 588.000 ₫](http://localhost:3002/products/b016) | Bấm **Tối đa**, rồi **Thanh toán**: một hộp OctaP xác nhận điểm |
 | 3 | [b015, 784.000 ₫](http://localhost:3002/products/b015) | Dùng voucher 30.000 ₫ |
 
 - Chờ điểm đơn 2 **đã xác nhận** rồi mới đổi voucher.
-- Bấm Huỷ ở hộp OctaP thì dùng lại điểm **ngay trên đơn đó**. Đừng thanh toán rồi sang đơn khác: điểm bị giữ tới 30 phút.
+- Đơn 3: chọn voucher rồi **Thanh toán**, hộp OctaP hiện ra lần nữa.
+- Bấm Huỷ ở hộp OctaP thì bấm Thanh toán lại **với đúng số điểm cũ**. Đổi số điểm hoặc sang đơn khác thì điểm cũ bị giữ tới 30 phút.
 
 ## 5. Tập xong
 
