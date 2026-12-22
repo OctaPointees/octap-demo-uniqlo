@@ -22,7 +22,7 @@ import {
   type PointsChoice,
 } from "@/components/orders/redeem-panel";
 import { RefundButton } from "@/components/orders/refund-button";
-import { VoucherPanel } from "@/components/orders/voucher-panel";
+import { useOrderVoucherQuote, VoucherPanel } from "@/components/orders/voucher-panel";
 import { StatusPill, type PillTone } from "@/components/rewards/status-pill";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -113,6 +113,11 @@ function SignedInOrder({ orderId }: { orderId: string }) {
       query.state.data && needsPolling(query.state.data) ? POLL_MS : false,
   });
   const order = orderQuery.data ?? null;
+  // the vouchers are asked for together with the order, not after it arrives
+  useOrderVoucherQuote(orderId, {
+    enabled: !order || order.status === "pending",
+    onVisit: true,
+  });
   // a Pay left unconfirmed in OctaP: shown as waiting, with sign again and cancel
   const pendingQuery = useQuery({
     queryKey: queryKeys.octapPending(memberId, orderId),

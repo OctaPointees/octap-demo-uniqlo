@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 
 import { useAuth } from "@/components/auth/auth-provider";
 import { SignInButton } from "@/components/auth/sign-in-button";
@@ -55,6 +55,24 @@ const FIELDS: { field: ShippingField; label: string; autoComplete: string; type?
   },
 ];
 
+/** The last address this member ordered to, kept in this browser only. */
+const shippingKey = (memberId: string) => `thread-co:shipping:${memberId}`;
+
+const EMPTY_SHIPPING: ShippingDetails = { recipientName: "", phone: "", address: "" };
+const noSubscription = () => () => {};
+
+function parseSavedShipping(raw: string | null): ShippingDetails | null {
+  try {
+    const saved = JSON.parse(raw ?? "null") as Partial<ShippingDetails> | null;
+    if (!saved || typeof saved !== "object") return null;
+    const { recipientName, phone, address } = saved;
+    if (typeof recipientName !== "string" || typeof phone !== "string" || typeof address !== "string") return null;
+    return { recipientName, phone, address };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Reviews the cart, takes the recipient's details and places a pending order. Payment happens on
  * the order page, where the server's own totals (shipping included) are shown.
@@ -66,7 +84,23 @@ export function CheckoutView() {
   const router = useRouter();
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [shipping, setShipping] = useState<ShippingDetails>({ recipientName: "", phone: "", address: "" });
+  const memberId = user?.memberId ?? null;
+  // the member's last address fills the form until they type: read from this browser only
+  const savedRaw = useSyncExternalStore(
+    noSubscription,
+    () => {
+      try {
+        return memberId ? localStorage.getItem(shippingKey(memberId)) : null;
+      } catch {
+        return null; // storage blocked: the form starts empty
+      }
+    },
+    () => null,
+  );
+  const saved = useMemo(() => parseSavedShipping(savedRaw), [savedRaw]);
+  const [edited, setEdited] = useState<ShippingDetails | null>(null);
+  const shipping = edited ?? saved ?? EMPTY_SHIPPING;
+  const setField = (field: ShippingField, value: string) => setEdited({ ...shipping, [field]: value });
   const [fieldError, setFieldError] = useState<{ field: ShippingField; message: string } | null>(null);
 
   async function placeOrder() {
@@ -87,6 +121,13 @@ export function CheckoutView() {
         shipping: checked.details,
       };
       const order = await api.post<OrderView>("/api/orders", body);
+      if (user) {
+        try {
+          localStorage.setItem(shippingKey(user.memberId), JSON.stringify(checked.details));
+        } catch {
+          // storage full or blocked: the next order just starts empty
+        }
+      }
       // the cached order list doesn't have it yet: without this, Orders shows the old list for a while
       if (user) void queryClient.invalidateQueries({ queryKey: queryKeys.orders(user.memberId), exact: true });
       clearCart();
@@ -136,7 +177,7 @@ export function CheckoutView() {
                     placeholder={placeholder}
                     aria-invalid={invalid}
                     aria-describedby={invalid ? "shipping-error" : undefined}
-                    onChange={(event) => setShipping((current) => ({ ...current, [field]: event.target.value }))}
+                    onChange={(event) => setField(field, event.target.value)}
                     className="border border-input bg-transparent px-3 py-2.5 focus:border-black focus:outline-none aria-invalid:border-primary"
                   />
                 ) : (
@@ -149,7 +190,7 @@ export function CheckoutView() {
                     inputMode={field === "phone" ? "tel" : undefined}
                     aria-invalid={invalid}
                     aria-describedby={invalid ? "shipping-error" : undefined}
-                    onChange={(event) => setShipping((current) => ({ ...current, [field]: event.target.value }))}
+                    onChange={(event) => setField(field, event.target.value)}
                     className="h-12 border border-input bg-transparent px-3 focus:border-black focus:outline-none aria-invalid:border-primary"
                   />
                 )}
