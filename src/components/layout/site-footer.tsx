@@ -59,8 +59,15 @@ export function SiteFooter() {
         <span>
           <Link href="/terms" className="hover:underline">
             Điều khoản sử dụng
-          </Link>{" "}
-          · Chính sách bảo mật · Cookie
+          </Link>
+          {" · "}
+          <Link href="/privacy" className="hover:underline">
+            Chính sách bảo mật
+          </Link>
+          {" · "}
+          <Link href="/cookies" className="hover:underline">
+            Cookie
+          </Link>
         </span>
         <span>© Thread &amp; Co. Cửa hàng mô phỏng, tích điểm bằng OctaP.</span>
       </div>

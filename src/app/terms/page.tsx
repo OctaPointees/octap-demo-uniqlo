@@ -1,21 +1,14 @@
-import Link from "next/link";
+import { LegalLink, LegalPage, type LegalSection } from "@/components/legal/legal-page";
 
 export const metadata = { title: "Điều khoản sử dụng | Thread & Co." };
 
-const UPDATED_ON = "21/12/2026";
-
-interface Section {
-  id: string;
-  title: string;
-  paragraphs?: string[];
-  items?: string[];
-}
+const UPDATED_ON = "22/12/2026";
 
 /**
  * The store's terms of use. OctaP asks every business for a terms-of-use page on the same domain as
- * its website, so the demo store keeps its own here. Plain text, no data: it renders on the server.
+ * its website, so the demo store keeps its own here.
  */
-const SECTIONS: Section[] = [
+const SECTIONS: LegalSection[] = [
   {
     id: "gioi-thieu",
     title: "Giới thiệu và chấp nhận điều khoản",
@@ -30,6 +23,7 @@ const SECTIONS: Section[] = [
     items: [
       "Bạn đăng nhập bằng tài khoản Google thông qua OctaP, đơn vị cung cấp chương trình tích điểm của chúng tôi. Thread & Co. không nhận và không lưu mật khẩu của bạn.",
       "Ở lần đăng nhập đầu tiên, bạn cung cấp họ tên và xác minh số điện thoại để trở thành thành viên. Các thông tin bổ sung như ngày sinh, giới tính, địa chỉ là tùy chọn.",
+      "Phiên đăng nhập chỉ giữ trong thẻ trình duyệt đang mở và kết thúc khi bạn đóng thẻ đó.",
       "Bạn chịu trách nhiệm giữ an toàn cho tài khoản Google và thiết bị của mình. Mọi giao dịch thực hiện từ tài khoản của bạn được xem là do bạn thực hiện.",
       "Chúng tôi có quyền tạm khóa tài khoản có dấu hiệu gian lận, lạm dụng ưu đãi hoặc vi phạm các điều khoản này.",
     ],
@@ -48,8 +42,20 @@ const SECTIONS: Section[] = [
     title: "Đặt hàng và thanh toán",
     items: [
       "Đơn hàng được ghi nhận khi bạn bấm “Đặt hàng và thanh toán” và hoàn tất thanh toán. Chúng tôi gửi xác nhận đơn hàng trong mục Đơn hàng của tôi.",
+      "Thanh toán được thực hiện qua cổng VNPay ở môi trường thử nghiệm, hoặc bằng thanh toán mô phỏng. Bạn nhập thông tin thẻ trên trang của VNPay; Thread & Co. không nhận và không lưu số thẻ hay tài khoản ngân hàng của bạn.",
+      "Sản phẩm trong đơn được giữ cho bạn trong lúc chờ thanh toán. Nếu sản phẩm đã hết hàng khi bạn bấm thanh toán, website báo cho bạn biết và bạn không bị trừ tiền.",
       "Chúng tôi có quyền từ chối hoặc hủy đơn hàng khi sản phẩm hết hàng, thông tin giao hàng không hợp lệ hoặc có dấu hiệu gian lận. Khoản đã thanh toán, nếu có, sẽ được hoàn lại theo mục Đổi trả và hoàn tiền.",
-      "Tại bước thanh toán, bạn có thể dùng điểm thưởng hoặc voucher để giảm giá. Mỗi lần dùng điểm, bạn tự xác nhận trong hộp xác nhận của OctaP; chúng tôi không thể trừ điểm của bạn khi chưa có xác nhận đó.",
+    ],
+  },
+  {
+    id: "diem-voucher-khi-thanh-toan",
+    title: "Dùng điểm và voucher khi thanh toán",
+    items: [
+      "Mỗi đơn hàng dùng được tối đa 3 voucher, mỗi loại voucher một cái. Voucher giảm theo số tiền được trừ trước, sau đó đến voucher giảm theo phần trăm, tính trên số tiền còn lại và trong mức giảm tối đa của voucher đó.",
+      "Voucher và điểm chỉ giảm giá tiền hàng, không giảm phí giao hàng. Voucher được trừ trước, điểm được trừ sau.",
+      "Khi bấm thanh toán, bạn xác nhận việc dùng điểm và voucher trong hộp xác nhận của OctaP. Chúng tôi không thể trừ điểm hay dùng voucher của bạn khi chưa có xác nhận đó.",
+      "Nếu bạn đóng hộp xác nhận mà chưa xác nhận, đơn hàng hiển thị trạng thái đang chờ trong mục Đơn hàng của tôi. Bạn có thể bấm “Ký lại” để xác nhận tiếp, hoặc “Huỷ” để hủy đơn.",
+      "Điểm đang được giữ cho một đơn hàng chưa hoàn tất không dùng được cho đơn hàng khác.",
     ],
   },
   {
@@ -80,7 +86,7 @@ const SECTIONS: Section[] = [
       "Điểm được tích trên số tiền bạn thực trả cho sản phẩm, sau khi đã trừ điểm và voucher, không tính phí giao hàng. Tỷ lệ tích điểm và giá trị mỗi điểm được công bố tại trang Ưu đãi.",
       "Điểm ở trạng thái “đang chờ” cho đến khi được xác nhận, thường chỉ trong vài giây. Chỉ điểm đã xác nhận mới được dùng.",
       "Điểm có thời hạn sử dụng theo quy định của chương trình. Điểm không có giá trị quy đổi thành tiền mặt và không được chuyển nhượng.",
-      "Hạng thành viên được xét theo tổng điểm đã tích. Thành viên ở hạng cao hơn được nhân thêm điểm cho mỗi lần mua.",
+      "Hạng thành viên được xét theo tổng điểm đã tích. Thành viên ở hạng cao hơn được nhân thêm điểm cho mỗi lần mua. Khi bạn lên hạng, chúng tôi gửi email chúc mừng đến địa chỉ email tài khoản Google của bạn.",
       "Voucher đổi bằng điểm có số lượng, thời hạn, điều kiện đơn hàng tối thiểu và giới hạn số lần đổi cho mỗi thành viên, được ghi rõ trên từng voucher.",
       "Nếu chương trình thay đổi theo hướng bất lợi cho thành viên, như giảm tỷ lệ tích điểm, giảm giá trị điểm hoặc rút ngắn thời hạn, thay đổi chỉ có hiệu lực sau thời gian báo trước. Điểm đã tích giữ nguyên thời hạn ban đầu.",
     ],
@@ -88,10 +94,13 @@ const SECTIONS: Section[] = [
   {
     id: "bao-mat",
     title: "Bảo mật thông tin",
-    items: [
-      "Chúng tôi thu thập họ tên, số điện thoại, địa chỉ giao hàng và lịch sử mua hàng để xử lý đơn hàng, chăm sóc khách hàng và vận hành chương trình thành viên.",
-      "Thông tin của bạn không được bán hay chia sẻ cho bên thứ ba vì mục đích quảng cáo. Chúng tôi chỉ chia sẻ với đối tác cần thiết để thực hiện dịch vụ, gồm đơn vị thanh toán, đơn vị giao hàng và OctaP.",
-      "Bạn có quyền yêu cầu xem, chỉnh sửa hoặc xóa thông tin cá nhân của mình bằng cách liên hệ với chúng tôi.",
+    paragraphs: [
+      <>
+        Cách chúng tôi thu thập, sử dụng, chia sẻ và bảo vệ thông tin cá nhân của bạn, cùng các quyền của bạn với thông
+        tin đó, được trình bày tại <LegalLink href="/privacy">Chính sách bảo mật</LegalLink>. Những gì website lưu trong
+        trình duyệt của bạn được trình bày tại <LegalLink href="/cookies">Cookie và lưu trữ trình duyệt</LegalLink>.
+      </>,
+      "Thông tin của bạn không được bán hay chia sẻ cho bên thứ ba vì mục đích quảng cáo.",
     ],
   },
   {
@@ -141,56 +150,5 @@ const SECTIONS: Section[] = [
 ];
 
 export default function TermsPage() {
-  return (
-    <div className="mx-auto w-full max-w-[760px] px-5 pt-8 sm:px-8">
-      <h1 className="font-heading text-[40px] leading-none font-bold uppercase">Điều khoản sử dụng</h1>
-      <p className="mt-3 text-sm text-muted-foreground">Cập nhật lần cuối: {UPDATED_ON}</p>
-
-      <nav aria-label="Mục lục" className="mt-8 border-y py-6">
-        <h2 className="font-heading text-sm font-bold tracking-[0.08em] uppercase">Mục lục</h2>
-        <ol className="mt-3 grid list-decimal gap-1.5 pl-5 text-sm text-[#4a4a4a] sm:grid-cols-2">
-          {SECTIONS.map((section) => (
-            <li key={section.id}>
-              <a href={`#${section.id}`} className="hover:underline">
-                {section.title}
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
-
-      <div className="flex flex-col gap-10 py-10">
-        {SECTIONS.map((section, index) => (
-          <section key={section.id} id={section.id} className="scroll-mt-24">
-            <h2 className="font-heading text-xl font-bold uppercase">
-              {index + 1}. {section.title}
-            </h2>
-            {section.paragraphs?.map((text) => (
-              <p key={text} className="mt-3 leading-relaxed text-[#333]">
-                {text}
-              </p>
-            ))}
-            {section.items && (
-              <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 leading-relaxed text-[#333]">
-                {section.items.map((text) => (
-                  <li key={text}>{text}</li>
-                ))}
-              </ul>
-            )}
-          </section>
-        ))}
-      </div>
-
-      <p className="border-t pt-6 text-sm text-muted-foreground">
-        Xem thêm:{" "}
-        <Link href="/rewards" className="underline">
-          Ưu đãi &amp; voucher
-        </Link>{" "}
-        ·{" "}
-        <Link href="/orders" className="underline">
-          Đơn hàng của tôi
-        </Link>
-      </p>
-    </div>
-  );
+  return <LegalPage href="/terms" title="Điều khoản sử dụng" updatedOn={UPDATED_ON} sections={SECTIONS} />;
 }
