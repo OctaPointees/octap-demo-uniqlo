@@ -1,7 +1,8 @@
 "use client";
 
 import { Loader2, TicketPercent, X } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useAuth } from "@/components/auth/auth-provider";
 import { errorText } from "@/components/rewards/rewards-client";
@@ -21,6 +22,30 @@ import { api, ApiError } from "@/lib/api";
 import { formatVnd } from "@/lib/money";
 import type { OrderView } from "@/lib/orders/types";
 import type { OrderVoucherQuote } from "@/lib/orders/voucher-types";
+import { queryKeys } from "@/lib/query-client";
+
+const CLOSED: OrderVoucherQuote = { state: "closed", count: 0, max: 0, options: [] };
+
+/**
+ * The vouchers this order can take. The order page starts it together with the order itself, so
+ * the panel finds it read (or on its way) instead of asking only once the order has arrived.
+ */
+export function useOrderVoucherQuote(orderId: string, { enabled = true, onVisit = false } = {}) {
+  const { user, expireSession } = useAuth();
+  const memberId = user?.memberId ?? "";
+  return useQuery({
+    queryKey: queryKeys.orderVoucherQuote(memberId, orderId),
+    queryFn: () =>
+      api.get<OrderVoucherQuote>(`/api/orders/${orderId}/voucher`).catch((e: unknown) => {
+        if (e instanceof ApiError && e.status === 401) expireSession();
+        return CLOSED;
+      }),
+    enabled: enabled && memberId !== "",
+    // the page reads it again on each visit (a voucher claimed meanwhile shows up), shown from the
+    // cache until then; the panel, mounted a moment later, reuses that read
+    ...(onVisit ? { staleTime: 0 } : {}),
+  });
+}
 
 interface VoucherPanelProps {
   order: OrderView;
@@ -38,8 +63,10 @@ interface VoucherPanelProps {
  * never spent on an order nobody pays. Until then each can be removed, from the order itself.
  */
 export function VoucherPanel({ order, onChange, onBusyChange, disabled }: VoucherPanelProps) {
-  const { expireSession } = useAuth();
-  const [quote, setQuote] = useState<OrderVoucherQuote | null>(null);
+  const { user, expireSession } = useAuth();
+  const queryClient = useQueryClient();
+  const quoteQuery = useOrderVoucherQuote(order.id);
+  const quote = quoteQuery.data ?? null;
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
   /** The voucher being applied or removed, to show the spinner on its own button. */
@@ -54,13 +81,15 @@ export function VoucherPanel({ order, onChange, onBusyChange, disabled }: Vouche
   useEffect(() => () => onBusyChange(false), [onBusyChange]);
 
   const load = useCallback(() => {
-    api.get<OrderVoucherQuote>(`/api/orders/${order.id}/voucher`).then(setQuote, (e: unknown) => {
-      if (e instanceof ApiError && e.status === 401) expireSession();
-      setQuote({ state: "closed", count: 0, max: 0, options: [] });
+    void queryClient.invalidateQueries({
+      queryKey: queryKeys.orderVoucherQuote(user?.memberId ?? "", order.id),
     });
-  }, [order.id, expireSession]);
+  }, [queryClient, user?.memberId, order.id]);
   // read again after each change: what a voucher adds depends on the others
+  const lastKey = useRef(selectedKey);
   useEffect(() => {
+    if (lastKey.current === selectedKey) return;
+    lastKey.current = selectedKey;
     load();
   }, [selectedKey, load]);
 
@@ -97,6 +126,14 @@ export function VoucherPanel({ order, onChange, onBusyChange, disabled }: Vouche
   // a full order draws no sheet: close it, so it does not reopen after a voucher is removed
   if (open && !canAdd) setOpen(false);
   const usableCount = quote?.options.filter((option) => option.discountMinor !== null).length ?? 0;
+  if (selected.length === 0 && !quote) {
+    return (
+      <Button variant="outline" size="lg" className="h-12 w-full border-black font-heading text-base font-bold" disabled>
+        <Loader2 className="animate-spin" aria-hidden />
+        Đang tải voucher…
+      </Button>
+    );
+  }
   if (selected.length === 0 && !canAdd) return null;
 
   return (

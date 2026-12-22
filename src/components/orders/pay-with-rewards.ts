@@ -15,8 +15,8 @@ import type {
 import type { UseView } from "@/lib/rewards/types";
 
 /** How long Pay waits for the chain to confirm the points and the vouchers. */
-const CONFIRM_ATTEMPTS = 15;
-const CONFIRM_INTERVAL_MS = 2000;
+const CONFIRM_ATTEMPTS = 30;
+const CONFIRM_INTERVAL_MS = 1000;
 
 export type RewardsStep = "preparing" | "confirming" | "settling";
 
@@ -44,20 +44,21 @@ export async function confirmRewards(
 ): Promise<OrderView> {
   const hasVouchers = order.vouchers.some((v) => v.state === "selected");
   onStep("preparing");
-  const reservation =
+  // the two don't depend on each other: asked for together, not one after the other
+  const [reservation, use] = await Promise.all([
     points > 0
-      ? await api.post<ReserveResponse>(
-          `/api/orders/${order.id}/redeem/reserve`,
-          { points },
-        )
-      : null;
-  const use = hasVouchers
-    ? (
-        await api.post<{ use: UseView | null }>(
-          `/api/orders/${order.id}/voucher/prepare`,
-        )
-      ).use
-    : null;
+      ? api.post<ReserveResponse>(`/api/orders/${order.id}/redeem/reserve`, {
+          points,
+        })
+      : null,
+    hasVouchers
+      ? api
+          .post<{
+            use: UseView | null;
+          }>(`/api/orders/${order.id}/voucher/prepare`)
+          .then((r) => r.use)
+      : null,
+  ]);
 
   const toSign = [reservation?.transactionBytes, use?.transactionBytes].filter(
     (b): b is string => !!b,

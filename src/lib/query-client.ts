@@ -14,6 +14,9 @@ export const queryKeys = {
   order: (memberId: string, orderId: string) => ["member", memberId, "orders", orderId] as const,
   /** What an earlier Pay left waiting in OctaP; under the order, so refreshing the order refreshes it. */
   octapPending: (memberId: string, orderId: string) => ["member", memberId, "orders", orderId, "octap-pending"] as const,
+  /** The vouchers this order can take; under the order, so refreshing the order refreshes it. */
+  orderVoucherQuote: (memberId: string, orderId: string) =>
+    ["member", memberId, "orders", orderId, "voucher-quote"] as const,
   activity: (memberId: string) => ["member", memberId, "activity"] as const,
   myVouchers: (memberId: string) => ["member", memberId, "vouchers"] as const,
   /** The program's earn rate and any live campaign boost: the same for everyone. */
