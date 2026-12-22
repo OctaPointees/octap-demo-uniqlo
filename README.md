@@ -19,13 +19,13 @@ Running the defense demo? Follow [`docs/defense-setup.vi.md`](docs/defense-setup
 
 **What is where**
 
-| Part | Where | Notes |
-|---|---|---|
-| Products and orders | Local Supabase (Postgres in Docker), tables `products`, `product_variants`, `orders`, … | Each machine has its own database |
-| Table structure | `supabase/migrations/*.sql` (`0007_local_catalog.sql` adds gender, compare-at price, per-colour photo) | Applied by `npx supabase start` |
-| The 99 products | `scripts/local/clone-catalog.js`, loaded by `scripts/local/import-clone-catalog.mjs` | Run once after the database starts |
-| Photos and video | `public/local-clone/` (`home/`, `products/`, `men/`, `cdn/`) | The database stores only their paths |
-| Connection settings | `.env.local` (copy of `.env.example`) | Never commit it |
+| Part                | Where                                                                                                  | Notes                                |
+| ------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------ |
+| Products and orders | Local Supabase (Postgres in Docker), tables `products`, `product_variants`, `orders`, …                | Each machine has its own database    |
+| Table structure     | `supabase/migrations/*.sql` (`0007_local_catalog.sql` adds gender, compare-at price, per-colour photo) | Applied by `npx supabase start`      |
+| The 99 products     | `scripts/local/clone-catalog.js`, loaded by `scripts/local/import-clone-catalog.mjs`                   | Run once after the database starts   |
+| Photos and video    | `public/local-clone/` (`home/`, `products/`, `men/`, `cdn/`)                                           | The database stores only their paths |
+| Connection settings | `.env.local` (copy of `.env.example`)                                                                  | Never commit it                      |
 
 **1. Install** (Node 24+, and Docker Desktop or Podman running)
 
@@ -48,15 +48,15 @@ npx supabase status -o env  # prints API_URL and SERVICE_ROLE_KEY for step 3
 cp .env.example .env.local
 ```
 
-| Variable | Value |
-|---|---|
-| `SUPABASE_URL` | `API_URL` from step 2 (usually `http://127.0.0.1:54321`) |
-| `SUPABASE_SERVICE_ROLE_KEY` | `SERVICE_ROLE_KEY` from step 2 |
-| `NEXT_PUBLIC_OCTAP_API_URL` | The OctaP Core URL you test against (local Core `http://localhost:3000` needs the store on another port, see step 5; staging Core is fine too) |
-| `NEXT_PUBLIC_OCTAP_ORG_ID` | Your OctaP organization ID (Business console) |
-| `OCTAP_API_KEY` | An API key of that organization (`octap_test_…` for the sandbox, `octap_live_…` for live) |
-| `OCTAP_WEBHOOK_SECRET` | Shown once when the endpoint `<store-url>/api/octap/webhook` is registered in the console |
-| `NEXT_PUBLIC_SHOW_INSPECTOR` | `true` to show the SDK Inspector panel |
+| Variable                     | Value                                                                                                                                          |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SUPABASE_URL`               | `API_URL` from step 2 (usually `http://127.0.0.1:54321`)                                                                                       |
+| `SUPABASE_SERVICE_ROLE_KEY`  | `SERVICE_ROLE_KEY` from step 2                                                                                                                 |
+| `NEXT_PUBLIC_OCTAP_API_URL`  | The OctaP Core URL you test against (local Core `http://localhost:3000` needs the store on another port, see step 5; staging Core is fine too) |
+| `NEXT_PUBLIC_OCTAP_ORG_ID`   | Your OctaP organization ID (Business console)                                                                                                  |
+| `OCTAP_API_KEY`              | An API key of that organization (`octap_test_…` for the sandbox, `octap_live_…` for live)                                                      |
+| `OCTAP_WEBHOOK_SECRET`       | Shown once when the endpoint `<store-url>/api/octap/webhook` is registered in the console                                                      |
+| `NEXT_PUBLIC_SHOW_INSPECTOR` | `true` to show the SDK Inspector panel                                                                                                         |
 
 The other variables (email, VNPay, campaign) are optional; see the table under "Deploy" below for each.
 Without the OctaP values the shop still opens as an ordinary shop with no sign-in button; only
@@ -86,11 +86,11 @@ http://localhost:54323 to see the tables.
 
 **Troubleshooting**
 
-- *No photos:* check that `public/local-clone/` exists (it comes with the clone), then run step 4 again.
-- *"Configure .env" notice:* a variable from step 3 is missing; restart `npm run dev` after editing.
-- *Sign-in popup closes with 403:* the store's origin is not in the organization's sign-in origins.
-- *`npx supabase start` fails:* start Docker first. Podman on Windows: see the note below.
-- *Port in use:* pick another one with `-p`, and use that origin in the console too.
+- _No photos:_ check that `public/local-clone/` exists (it comes with the clone), then run step 4 again.
+- _"Configure .env" notice:_ a variable from step 3 is missing; restart `npm run dev` after editing.
+- _Sign-in popup closes with 403:_ the store's origin is not in the organization's sign-in origins.
+- _`npx supabase start` fails:_ start Docker first. Podman on Windows: see the note below.
+- _Port in use:_ pick another one with `-p`, and use that origin in the console too.
 
 ### Original store: setup reference
 
@@ -121,14 +121,14 @@ DOCKER_HOST=npipe:////./pipe/docker_engine npx supabase start
 
 ## Scripts
 
-| Script | What it does |
-| --- | --- |
-| `npm run dev` | Dev server |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | Generate route types, then `tsc --noEmit` |
-| `npm run build` | Production build |
-| `npm test` | Vitest: VNPay signing vectors, plus IPN scenarios against the local Supabase (skipped without `SUPABASE_*`) |
-| `npm run db:start` / `db:reset` / `db:stop` | Local Supabase stack |
+| Script                                      | What it does                                                                                                |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                               | Dev server                                                                                                  |
+| `npm run lint`                              | ESLint                                                                                                      |
+| `npm run typecheck`                         | Generate route types, then `tsc --noEmit`                                                                   |
+| `npm run build`                             | Production build                                                                                            |
+| `npm test`                                  | Vitest: VNPay signing vectors, plus IPN scenarios against the local Supabase (skipped without `SUPABASE_*`) |
+| `npm run db:start` / `db:reset` / `db:stop` | Local Supabase stack                                                                                        |
 
 CI (`.github/workflows/check.yml`) runs lint, typecheck and build on every PR and on every push to `main`. It builds with dummy env values.
 
@@ -247,26 +247,27 @@ The store runs on Cloudflare Workers through [OpenNext](https://opennext.js.org/
 
 The OctaP and VNPay side of this list is OCT-392, which the Owner and System Admin do on testnet. In the table, `<store-url>` is the worker's URL.
 
-| Variable | Where it comes from |
-| --- | --- |
-| `NEXT_PUBLIC_OCTAP_API_URL` | OctaP Core testnet API URL, read by the browser and the server. Leave empty only for `https://api.octap.biz`. |
-| `NEXT_PUBLIC_OCTAP_RECEIPT_URL` | OctaP's receipt site, opened by **View receipt** on My vouchers. Leave empty for `https://me.octap.biz`. |
-| `NEXT_PUBLIC_OCTAP_ORG_ID` | the demo organization's ID |
-| `NEXT_PUBLIC_SHOW_INSPECTOR` | optional: `true` shows the SDK Inspector to everyone. Otherwise it shows only after `?inspector=1` |
-| `OCTAP_API_KEY` | an API key with `read` and `write` scopes, created by the Owner in the console |
-| `OCTAP_WEBHOOK_SECRET` | shown once when the Owner registers `https://<store-url>/api/octap/webhook` in the console |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | the hosted Supabase project, with every migration in `supabase/migrations/` and `seed.sql` applied |
-| `POINT_VALUE_MINOR` | store value of one point in đồng (default 1). Set it with the program's earn rate: 1 đồng a point and an earn rate of 5% give back 5% of what the customer paid |
-| `PAYMENT_PROVIDER` | `vnpay` for the demo, `mock` as the fallback |
-| `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` | the VNPay sandbox merchant. Set its IPN URL to `https://<store-url>/api/payments/vnpay/ipn` in the merchant portal. |
-| `VNPAY_URL` | the sandbox payment URL (`https://sandbox.vnpayment.vn/paymentv2/vpcpay.html`) |
-| `VNPAY_RETURN_URL` | `https://<store-url>/payments/vnpay/return` |
-| `OCTAP_CAMPAIGN_ID` | optional: a live campaign that boosts earns |
-| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | optional: the Gmail address level-up emails come from, and an [app password](https://myaccount.google.com/apppasswords) for it (needs 2-Step Verification on that account). Without them the store only logs each email and shows it in the Inspector. Gmail allows about 500 emails a day. |
-| `EMAIL_FROM` | optional: the From header, e.g. `"Thread & Co." <shop@gmail.com>` (default: `"Thread & Co." <GMAIL_USER>`). Gmail sends only as its own address. |
-| `STORE_URL` | optional: `https://<store-url>`, for the link in emails |
+| Variable                                    | Where it comes from                                                                                                                                                                                                                                                                         |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_OCTAP_API_URL`                 | OctaP Core testnet API URL, read by the browser and the server. Leave empty only for `https://api.octap.biz`.                                                                                                                                                                               |
+| `NEXT_PUBLIC_OCTAP_RECEIPT_URL`             | OctaP's receipt site, opened by **View receipt** on My vouchers. Leave empty for `https://me.octap.biz`.                                                                                                                                                                                    |
+| `NEXT_PUBLIC_OCTAP_ORG_ID`                  | the demo organization's ID                                                                                                                                                                                                                                                                  |
+| `NEXT_PUBLIC_SHOW_INSPECTOR`                | optional: `true` shows the SDK Inspector to everyone. Otherwise it shows only after `?inspector=1`                                                                                                                                                                                          |
+| `OCTAP_API_KEY`                             | an API key with `read` and `write` scopes, created by the Owner in the console                                                                                                                                                                                                              |
+| `OCTAP_WEBHOOK_SECRET`                      | shown once when the Owner registers `https://<store-url>/api/octap/webhook` in the console                                                                                                                                                                                                  |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | the hosted Supabase project, with every migration in `supabase/migrations/` and `seed.sql` applied                                                                                                                                                                                          |
+| `POINT_VALUE_MINOR`                         | store value of one point in đồng (default 1). Set it with the program's earn rate: 1 đồng a point and an earn rate of 5% give back 5% of what the customer paid                                                                                                                             |
+| `PAYMENT_PROVIDER`                          | `vnpay` for the demo, `mock` as the fallback                                                                                                                                                                                                                                                |
+| `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`       | the VNPay sandbox merchant. Set its IPN URL to `https://<store-url>/api/payments/vnpay/ipn` in the merchant portal.                                                                                                                                                                         |
+| `VNPAY_URL`                                 | the sandbox payment URL (`https://sandbox.vnpayment.vn/paymentv2/vpcpay.html`)                                                                                                                                                                                                              |
+| `VNPAY_RETURN_URL`                          | `https://<store-url>/payments/vnpay/return`                                                                                                                                                                                                                                                 |
+| `OCTAP_CAMPAIGN_ID`                         | optional: a live campaign that boosts earns                                                                                                                                                                                                                                                 |
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD`          | optional: the Gmail address level-up emails come from, and an [app password](https://myaccount.google.com/apppasswords) for it (needs 2-Step Verification on that account). Without them the store only logs each email and shows it in the Inspector. Gmail allows about 500 emails a day. |
+| `EMAIL_FROM`                                | optional: the From header, e.g. `"Thread & Co." <shop@gmail.com>` (default: `"Thread & Co." <GMAIL_USER>`). Gmail sends only as its own address.                                                                                                                                            |
+| `STORE_URL`                                 | optional: `https://<store-url>`, for the link in emails                                                                                                                                                                                                                                     |
 
 On testnet, the organization also needs everything else in OCT-392's checklist:
+
 - `https://<store-url>` in its sign-in origins (`PUT /v1/console/organizations/:id/sign-in-origins` as Owner or BD, until the console screen exists). Without it, Core refuses the sign-in popup with 403;
 - Core's `CUSTOMER_TOKEN_SIGNING_KEY` set, or customer sign-in and `verifyCustomer` answer 503;
 - a license covering earns, POS reserves and paid claims (otherwise 402);
@@ -280,3 +281,5 @@ On testnet, the organization also needs everything else in OCT-392's checklist:
 - [ ] Deploy to Cloudflare Workers with every variable above set.
 - [ ] Two full dry runs of `docs/demo-script.md` on the deployed URL, with no manual fixes.
 - [ ] Record the backup video of a full run.
+
+test
