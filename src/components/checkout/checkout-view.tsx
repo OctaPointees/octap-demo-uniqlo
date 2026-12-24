@@ -8,6 +8,7 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 
 import { useAuth } from "@/components/auth/auth-provider";
 import { SignInButton } from "@/components/auth/sign-in-button";
+import { CampaignNotice } from "@/components/orders/campaign-notice";
 import Image from "next/image";
 import { clearCart, useCart } from "@/components/cart/cart-store";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -243,6 +244,7 @@ export function CheckoutView() {
             <span>Tổng cộng</span>
             <span className="tabular-nums">{formatVnd(subtotalMinor + SHIPPING_FEE_MINOR)}</span>
           </div>
+          <CampaignNotice />
           <p className="text-xs text-[#4a4a4a]">Ở bước tiếp theo bạn có thể dùng điểm hoặc voucher OctaP để giảm tiền hàng.</p>
 
           {error && (
