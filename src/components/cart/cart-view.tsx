@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { MAX_QTY_PER_PRODUCT, setQty, useCart } from "@/components/cart/cart-store";
+import { CampaignNotice } from "@/components/orders/campaign-notice";
 import { formatVnd } from "@/lib/money";
 
 /** The cart page: the lines on the left, the order summary and the checkout button on the right. */
@@ -84,6 +85,7 @@ export function CartView() {
               <span>Tạm tính</span>
               <span className="tabular-nums">{formatVnd(subtotalMinor)}</span>
             </div>
+            <CampaignNotice />
             <p className="text-xs text-[#4a4a4a]">Dùng điểm hoặc voucher OctaP ở bước thanh toán.</p>
             <Link href="/checkout" className="bg-primary py-4 text-center font-heading text-lg font-bold text-white uppercase hover:opacity-90">
               Thanh toán
