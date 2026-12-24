@@ -58,7 +58,7 @@ function validity(v: CatalogVoucher): string | null {
 const CLAIMED_MS = 3000;
 
 /** The footer button: full width and flush with the card's edges. */
-const FOOTER_BUTTON = "h-12 w-full rounded-none font-heading text-base font-bold uppercase";
+const FOOTER_BUTTON = "h-12 w-full rounded-none font-heading text-lg font-bold uppercase";
 
 /**
  * One catalog voucher with its claim button.
@@ -111,48 +111,48 @@ export function VoucherCard({
           opens ? "bg-[#767676]" : "bg-primary",
         )}
       >
-        <span className="flex items-center gap-2 font-heading text-xs font-bold tracking-[0.12em] uppercase">
+        <span className="flex items-center gap-2 font-heading text-sm font-bold tracking-[0.12em] uppercase">
           {opens ? <CalendarClock className="size-4" aria-hidden /> : <TicketPercent className="size-4" aria-hidden />}
           Voucher thành viên
         </span>
-        <span className="font-heading text-4xl leading-none font-bold uppercase">{discount ?? voucher.title}</span>
+        <span className="font-heading text-5xl leading-none font-bold uppercase">{discount ?? voucher.title}</span>
         {/* the ticket's punched edge */}
         <span className="absolute -bottom-2 left-0 h-4 w-full bg-[radial-gradient(circle,var(--background)_5px,transparent_5.5px)] bg-[length:16px_16px] bg-repeat-x" aria-hidden />
       </div>
       <CardHeader className="pt-2">
         <div className="flex items-baseline justify-between gap-3">
-          <CardTitle className="font-heading text-lg font-bold">{voucher.title}</CardTitle>
+          <CardTitle className="font-heading text-xl font-bold">{voucher.title}</CardTitle>
           <span className="shrink-0 text-right">
-            <span className="font-heading text-2xl font-bold tabular-nums">
+            <span className="font-heading text-3xl font-bold tabular-nums">
               {formatPoints(voucher.pointsCost)}
             </span>{" "}
-            <span className="text-sm text-muted-foreground">
+            <span className="text-base text-muted-foreground">
               {voucher.pointsCost === 0 ? "miễn phí" : "điểm"}
             </span>
           </span>
         </div>
         {opens && (
-          <Badge variant="secondary" className="mt-2 w-fit gap-1">
+          <Badge variant="secondary" className="mt-2 h-auto w-fit gap-1 text-sm">
             <CalendarClock aria-hidden /> Mở từ {opens}
           </Badge>
         )}
         {voucher.description && (
-          <CardDescription className="line-clamp-3">
+          <CardDescription className="line-clamp-3 text-base">
             {voucher.description}
           </CardDescription>
         )}
       </CardHeader>
 
-      <CardContent className="mt-auto flex flex-wrap gap-2 text-xs text-muted-foreground">
+      <CardContent className="mt-auto flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
         {validity(voucher) && <span>{validity(voucher)}</span>}
         {voucher.perMemberLimit !== null && (
-          <Badge variant={atLimit ? "destructive" : "outline"}>
+          <Badge variant={atLimit ? "destructive" : "outline"} className="h-auto text-sm">
             Đã đổi: {held !== null ? `${held}` : "0"} /{" "}
             {voucher.perMemberLimit}
           </Badge>
         )}
         {voucher.remaining !== null && (
-          <Badge variant="outline">Còn {voucher.remaining}</Badge>
+          <Badge variant="outline" className="h-auto text-sm">Còn {voucher.remaining}</Badge>
         )}
       </CardContent>
 
@@ -196,7 +196,7 @@ function ClaimMessage({ step }: { step: ClaimStep }) {
   if (step.kind === "done") {
     return (
       <p
-        className="flex items-center gap-1.5 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-400"
+        className="flex items-center gap-1.5 px-4 py-3 text-base text-emerald-700 dark:text-emerald-400"
         role="status"
       >
         <CheckCircle2 className="size-4" aria-hidden />
@@ -209,13 +209,13 @@ function ClaimMessage({ step }: { step: ClaimStep }) {
   }
   if (step.kind === "pending")
     return (
-      <p className="px-4 py-3 text-sm text-muted-foreground" role="status">
+      <p className="px-4 py-3 text-base text-muted-foreground" role="status">
         {step.message}
       </p>
     );
   if (step.kind === "error")
     return (
-      <p className="px-4 py-3 text-sm text-destructive" role="alert">
+      <p className="px-4 py-3 text-base text-destructive" role="alert">
         {step.message}
       </p>
     );

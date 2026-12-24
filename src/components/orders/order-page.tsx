@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useAuth } from "@/components/auth/auth-provider";
 import { useRefreshMember } from "@/components/auth/member-provider";
+import { CancelOrderButton } from "@/components/orders/cancel-order-button";
 import { EarnEstimateCard } from "@/components/orders/earn-estimate-card";
 import { EarnNotice } from "@/components/orders/earn-notice";
 import { OctapPendingCard } from "@/components/orders/octap-pending-card";
@@ -55,6 +56,7 @@ const STATUS_TONE: Record<OrderStatus, PillTone> = {
   paid: "positive",
   payment_failed: "negative",
   refunded: "neutral",
+  cancelled: "neutral",
 };
 
 /** The page's cards: white, rounded, a hairline border. */
@@ -163,6 +165,7 @@ function SignedInOrder({ orderId }: { orderId: string }) {
   const [usingVoucher, setUsingVoucher] = useState(false);
   const [retrying, setRetrying] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [cancellingOrder, setCancellingOrder] = useState(false);
   // bumped after a cancel, so the points panel reads the freed balance again
   const [cancelled, setCancelled] = useState(0);
   // a click is ignored while another request for the same action is in flight
@@ -245,6 +248,24 @@ function SignedInOrder({ orderId }: { orderId: string }) {
       inFlight.current = false;
       setCancelling(false);
       load();
+    }
+  }
+
+  async function cancelOrder() {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setCancellingOrder(true);
+    setActionError(null);
+    try {
+      setOrder(await api.post<OrderView>(`/api/orders/${orderId}/cancel`));
+      void refreshMember();
+    } catch (error) {
+      handleError(error);
+      setActionError(messageOf(error));
+      load();
+    } finally {
+      inFlight.current = false;
+      setCancellingOrder(false);
     }
   }
 
@@ -331,11 +352,13 @@ function SignedInOrder({ orderId }: { orderId: string }) {
               {STATUS_LABEL[order.status]}
             </StatusPill>
           </div>
-          <CheckoutSteps
-            current={
-              order.status === "paid" || order.status === "refunded" ? 2 : 1
-            }
-          />
+          {order.status !== "cancelled" && (
+            <CheckoutSteps
+              current={
+                order.status === "paid" || order.status === "refunded" ? 2 : 1
+              }
+            />
+          )}
           <RefundButton
             orderId={order.id}
             status={order.status}
@@ -470,7 +493,11 @@ function SignedInOrder({ orderId }: { orderId: string }) {
               )}
               <div className="mt-2 flex items-baseline justify-between gap-4 border-t pt-4">
                 <dt className="text-base font-semibold">
-                  {settled ? "Đã thanh toán" : "Cần thanh toán"}
+                  {settled
+                    ? "Đã thanh toán"
+                    : canPay
+                      ? "Cần thanh toán"
+                      : "Tổng đơn"}
                 </dt>
                 <dd className="text-2xl font-bold tabular-nums">
                   {formatVnd(order.chargeMinor)}
@@ -480,7 +507,7 @@ function SignedInOrder({ orderId }: { orderId: string }) {
           </section>
 
           {/* until the order is paid and earns for real, an estimate of its points */}
-          {order.earn.state === "none" && <EarnEstimateCard order={order} />}
+          {canPay && order.earn.state === "none" && <EarnEstimateCard order={order} />}
 
           {canPay && (
             <section className={`flex flex-col gap-4`} aria-label="Thanh toán">
@@ -492,7 +519,7 @@ function SignedInOrder({ orderId }: { orderId: string }) {
                   }
                   onCancel={() => void cancelPending()}
                   cancelling={cancelling}
-                  disabled={redeeming || usingVoucher}
+                  disabled={redeeming || usingVoucher || cancellingOrder}
                 />
               )}
               {/* vouchers are chosen before points; chosen ones can be removed until Pay uses them */}
@@ -504,7 +531,7 @@ function SignedInOrder({ orderId }: { orderId: string }) {
                     order={order}
                     onChange={setOrder}
                     onBusyChange={setUsingVoucher}
-                    disabled={paying}
+                    disabled={paying || cancellingOrder}
                   />
                 )}
               {order.status === "pending" &&
@@ -520,14 +547,16 @@ function SignedInOrder({ orderId }: { orderId: string }) {
                     onApplied={setOrder}
                     onChange={setPointsChoice}
                     onBusyChange={setRedeeming}
-                    disabled={paying}
+                    disabled={paying || cancellingOrder}
                   />
                 )}
               <Button
                 size="lg"
                 className="h-14 font-heading text-lg font-bold uppercase"
                 onClick={() => void pay()}
-                disabled={paying || redeeming || usingVoucher}
+                disabled={
+                  paying || redeeming || usingVoucher || cancellingOrder
+                }
               >
                 {paying ? (
                   <Loader2 className="animate-spin" aria-hidden />
@@ -559,6 +588,12 @@ function SignedInOrder({ orderId }: { orderId: string }) {
                   Thanh toán mô phỏng: không trừ tiền thật.
                 </p>
               )}
+              <CancelOrderButton
+                order={order}
+                cancelling={cancellingOrder}
+                disabled={paying || redeeming || usingVoucher || cancelling}
+                onCancel={() => void cancelOrder()}
+              />
             </section>
           )}
         </div>

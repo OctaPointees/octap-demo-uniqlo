@@ -3,7 +3,7 @@
  * No server-only imports here: client components import these types.
  */
 
-export type OrderStatus = "pending" | "awaiting_payment" | "paid" | "payment_failed" | "refunded";
+export type OrderStatus = "pending" | "awaiting_payment" | "paid" | "payment_failed" | "refunded" | "cancelled";
 
 export interface OrderItemView {
   productId: string;

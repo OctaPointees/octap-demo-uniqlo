@@ -457,4 +457,67 @@ describe.skipIf(!hasDb)("storefront orders (local Supabase)", () => {
     // still taken once
     expect(await stock()).toBe(0);
   });
+
+  describe("cancelling an unpaid order", () => {
+    it("cancels it once, gives its stock back, and it can no longer be paid", async () => {
+      const { cancelOrder } = await import("@/lib/orders/cancel");
+      const order = await place();
+      await db.rpc("hold_order_stock", { p_order_id: order.id });
+      expect(await stock()).toBe(0);
+
+      expect((await cancelOrder(order.id, member)).status).toBe("cancelled");
+      expect((await cancelOrder(order.id, member)).status).toBe("cancelled");
+      expect(await stock()).toBe(1);
+      expect(reversals).toEqual([]);
+      await expect(service.payOrder(order.id, member)).rejects.toMatchObject({ status: 409, code: "order_cancelled" });
+      expect(earns).toEqual([]);
+    });
+
+    it("gives back the points and the used voucher, once", async () => {
+      const { cancelOrder } = await import("@/lib/orders/cancel");
+      const order = await place();
+      const ownershipId = randomUUID();
+      await db.from("octap_ops").insert({
+        kind: "redeem_reserve",
+        idempotency_key: `redeem-${order.id}-1`,
+        member_id: member,
+        order_id: order.id,
+        request: {},
+        response: {},
+        transaction_id: `spend-${order.id}`,
+        status: "CONFIRMED",
+      });
+      await db.from("order_vouchers").insert({
+        order_id: order.id,
+        ownership_id: ownershipId,
+        title: "Giảm 20.000đ",
+        discount_minor: 20_000,
+        state: "used",
+        position: 1,
+      });
+      await db
+        .from("orders")
+        .update({ points_redeemed: 5_000, discount_minor: 5_000, voucher_discount_minor: 20_000, total_paid_minor: 175_000 })
+        .eq("id", order.id);
+
+      const cancelled = await cancelOrder(order.id, member);
+      expect(cancelled.vouchers).toEqual([expect.objectContaining({ ownershipId, returnState: "returned" })]);
+      expect(reversals).toEqual([
+        { transactionId: `spend-${order.id}`, idempotencyKey: `refund-redeem-${order.id}` },
+      ]);
+      await cancelOrder(order.id, member);
+      expect(reissues).toHaveLength(1);
+    });
+
+    it("refuses someone else's order, one at the payment provider, and a paid one", async () => {
+      const { cancelOrder } = await import("@/lib/orders/cancel");
+      const order = await place();
+      await expect(cancelOrder(order.id, other)).rejects.toMatchObject({ status: 404 });
+      await db.rpc("start_payment", { p_order_id: order.id, p_provider: "vnpay" });
+      await expect(cancelOrder(order.id, member)).rejects.toMatchObject({ status: 409, code: "not_cancellable" });
+      await service.markPaidAndEarn(order.id);
+      await expect(cancelOrder(order.id, member)).rejects.toMatchObject({ status: 409, code: "not_cancellable" });
+      expect(await stock()).toBe(0);
+    });
+  });
 });

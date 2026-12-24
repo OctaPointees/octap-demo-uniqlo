@@ -45,7 +45,7 @@ function CopyCode({ code }: { code: string }) {
     <button
       type="button"
       onClick={() => void navigator.clipboard.writeText(code).then(() => setCopied(true))}
-      className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+      className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       aria-label={`Sao chép mã ${code}`}
     >
       {copied ? <Check className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
@@ -65,10 +65,10 @@ export function MyVouchers() {
     <section className="flex flex-col" aria-labelledby="my-vouchers-title">
       <header className="flex items-center justify-between gap-4 pb-3">
         <div>
-          <h2 id="my-vouchers-title" className="font-heading text-xl font-bold">
+          <h2 id="my-vouchers-title" className="font-heading text-2xl font-bold">
             Voucher của tôi
           </h2>
-          <p className="text-xs text-muted-foreground">Voucher bạn đã đổi bằng điểm</p>
+          <p className="text-base text-muted-foreground">Voucher bạn đã đổi bằng điểm</p>
         </div>
         <Button variant="outline" size="sm" onClick={() => void reload()} disabled={loading}>
           <RefreshCw className={loading ? "animate-spin" : undefined} aria-hidden />
@@ -76,14 +76,14 @@ export function MyVouchers() {
         </Button>
       </header>
 
-      {error && <p className="pb-3 text-sm text-destructive">{error}</p>}
+      {error && <p className="pb-3 text-base text-destructive">{error}</p>}
       {!vouchers ? (
         <div className="flex flex-col gap-2 border-t pt-4">
           <Skeleton className="h-14" />
           <Skeleton className="h-14" />
         </div>
       ) : vouchers.length === 0 ? (
-        <p className="border-t py-6 text-sm text-muted-foreground">
+        <p className="border-t py-6 text-base text-muted-foreground">
           Chưa có voucher nào.{" "}
           <Link href="/rewards" className="underline underline-offset-4">
             Xem ưu đãi
@@ -96,7 +96,7 @@ export function MyVouchers() {
               key={v.ownershipId}
               stub={
                 <>
-                  <StatusPill tone={STATUS[v.status].tone}>{STATUS[v.status].label}</StatusPill>
+                  <StatusPill tone={STATUS[v.status].tone} className="text-sm">{STATUS[v.status].label}</StatusPill>
                   {v.status === "AVAILABLE" && (
                     // used on an order at checkout, where its discount is applied
                     <Button size="sm" variant="outline" asChild>
@@ -110,12 +110,12 @@ export function MyVouchers() {
                 <Ticket className="size-4" aria-hidden />
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <p className="text-sm">
+                <p className="text-base">
                   <span className="font-semibold">{v.title}</span>{" "}
-                  <span className="text-xs text-muted-foreground">{detail(v)}</span>
+                  <span className="text-sm text-muted-foreground">{detail(v)}</span>
                 </p>
                 <div className="flex items-center gap-3">
-                  <code className="truncate rounded-md border bg-muted px-2 py-0.5 font-mono text-xs font-medium">
+                  <code className="truncate rounded-md border bg-muted px-2 py-0.5 font-mono text-sm font-medium">
                     {v.serialCode}
                   </code>
                   <CopyCode code={v.serialCode} />
@@ -125,7 +125,7 @@ export function MyVouchers() {
                       href={voucherReceiptUrl(receiptUrl, v.serialCode)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+                      className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
                     >
                       <ExternalLink className="size-3.5" aria-hidden />
                       Xem biên nhận

@@ -336,6 +336,9 @@ export async function payOrder(orderId: string, memberId: string): Promise<PayRe
   if (order.status === "payment_failed") {
     throw new OrderError(409, "payment_failed", "This payment failed. Place the order again.");
   }
+  if (order.status === "cancelled") {
+    throw new OrderError(409, "order_cancelled", "This order was cancelled. Place the order again.");
+  }
 
   let redirectUrl: string | null = null;
   if (order.status === "awaiting_payment" && order.charge_minor <= 0) {
