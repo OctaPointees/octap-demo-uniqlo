@@ -19,6 +19,13 @@ function steps(order: OrderView): Step[] {
   const paid = order.status === "paid" || order.status === "refunded";
   const { earn } = order;
 
+  if (order.status === "cancelled") {
+    return [
+      { label: "Đã đặt hàng", state: "done" },
+      { label: "Đã huỷ", state: "failed", detail: "Đơn không bị thu tiền và không tích điểm." },
+    ];
+  }
+
   const paidStep: Step = {
     label: "Đã thanh toán",
     state: paid ? "done" : order.status === "payment_failed" ? "failed" : order.status === "awaiting_payment" ? "current" : "todo",
@@ -92,7 +99,7 @@ const STATE_LABEL: Record<StepState, string> = {
   todo: "not yet",
 };
 
-/** Order placed → Paid → Points pending → Points verified. */
+/** Order placed → Paid → Points pending → Points verified, or Order placed → Cancelled. */
 export function OrderTimeline({ order }: { order: OrderView }) {
   return (
     <ol className="flex flex-col">

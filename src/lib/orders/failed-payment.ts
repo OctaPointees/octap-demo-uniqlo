@@ -6,14 +6,17 @@ import { reverseOnce } from "@/lib/orders/reversal";
 import { returnOrderVouchers } from "@/lib/orders/voucher-return";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 
-/** Failed orders this recent are swept for points and vouchers still to give back. */
+/** Orders that ended without being paid: what the customer spent on them goes back. */
+const UNPAID_ENDINGS = ["payment_failed", "cancelled"];
+
+/** Failed or cancelled orders this recent are swept for points and vouchers still to give back. */
 const SWEEP_WINDOW_MS = 2 * 24 * 60 * 60 * 1000;
 const SWEEP_LIMIT = 20;
 
 const redeemReturnKey = (orderId: string) => `refund-redeem-${orderId}`;
 
 /**
- * Gives back what the customer spent on an order whose payment failed: the points (reversed under
+ * Gives back what the customer spent on an order whose payment failed or that they cancelled: the points (reversed under
  * the same key a refund would use, so the two can never both run) and each used voucher, reissued as
  * a new one (OCT-263). Both were spent at Pay, before the money; nothing was sold, so they return.
  *
@@ -21,7 +24,7 @@ const redeemReturnKey = (orderId: string) => `refund-redeem-${orderId}`;
  * Resolves `true` when everything is settled, `false` when an outcome is unknown (the next sweep tries
  * again with the same keys).
  */
-export async function returnRewardsOfFailedOrder(
+export async function returnRewardsOfUnpaidOrder(
   orderId: string,
 ): Promise<boolean> {
   const db = getSupabaseAdmin();
@@ -32,7 +35,7 @@ export async function returnRewardsOfFailedOrder(
     .maybeSingle<{ id: string; member_id: string; status: string }>();
   if (error)
     throw new Error(`Could not load order ${orderId}: ${error.message}`);
-  if (order?.status !== "payment_failed") return true;
+  if (!order || !UNPAID_ENDINGS.includes(order.status)) return true;
 
   let settled = true;
   const { data: spend, error: spendError } = await db
@@ -55,7 +58,7 @@ export async function returnRewardsOfFailedOrder(
       redeemReturnKey(orderId),
       order.member_id,
       orderId,
-      "Payment failed",
+      order.status === "cancelled" ? "Order cancelled" : "Payment failed",
     );
     // "already reversed" is settled too; only an unknown outcome is left for the next sweep
     if (!outcome.ok && outcome.response.status === 502) settled = false;
@@ -82,7 +85,8 @@ async function alreadyReturned(orderId: string): Promise<boolean> {
 }
 
 /**
- * Recent failed orders that spent points or vouchers: each gets {@link returnRewardsOfFailedOrder}.
+ * Recent failed or cancelled orders that spent points or vouchers: each gets
+ * {@link returnRewardsOfUnpaidOrder}.
  * Orders the stale-hold sweep marks `payment_failed` in the database (release_stale_holds) are given
  * back here; ones VNPay reports failed are given back at once by the IPN.
  */
@@ -91,7 +95,7 @@ export async function returnRewardsOfFailedOrders(): Promise<void> {
   const { data, error } = await getSupabaseAdmin()
     .from("orders")
     .select("id")
-    .eq("status", "payment_failed")
+    .in("status", UNPAID_ENDINGS)
     .gte("created_at", since)
     .or("points_redeemed.gt.0,voucher_discount_minor.gt.0")
     .order("created_at", { ascending: true })
@@ -99,7 +103,7 @@ export async function returnRewardsOfFailedOrders(): Promise<void> {
   if (error) throw new Error(`Could not list failed orders: ${error.message}`);
   for (const { id } of (data ?? []) as { id: string }[]) {
     try {
-      await returnRewardsOfFailedOrder(id);
+      await returnRewardsOfUnpaidOrder(id);
     } catch (e) {
       console.error(
         `Could not give back the points and vouchers of failed order ${id}`,
@@ -121,7 +125,7 @@ function afterResponse(task: () => Promise<unknown>, what: string): void {
 /** Gives back one failed order's points and vouchers after the response. */
 export function returnRewardsOfFailedOrderLater(orderId: string): void {
   afterResponse(
-    () => returnRewardsOfFailedOrder(orderId),
+    () => returnRewardsOfUnpaidOrder(orderId),
     `Giving back failed order ${orderId}`,
   );
 }

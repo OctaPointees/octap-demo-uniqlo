@@ -31,7 +31,7 @@ export function RewardsCatalog() {
     );
   }
   if (vouchers.length === 0) {
-    return <p className="text-sm text-muted-foreground">No vouchers are on offer right now. Check back soon.</p>;
+    return <p className="text-base text-muted-foreground">Hiện chưa có voucher nào để đổi. Hãy quay lại sau nhé.</p>;
   }
 
   const heldCount = (voucherId: string) =>

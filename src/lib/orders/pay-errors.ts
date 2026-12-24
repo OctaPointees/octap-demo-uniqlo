@@ -30,6 +30,8 @@ const PAY_PROBLEMS: Record<string, string> = {
     "Một sản phẩm đã hết hàng trước khi bạn thanh toán. Hãy đặt lại đơn không có sản phẩm đó.",
   cancel_failed: "Không huỷ được voucher đang giữ. Hãy thử lại.",
   payment_failed: "Thanh toán không thành công. Hãy đặt lại đơn.",
+  not_cancellable: "Chỉ huỷ được đơn chưa thanh toán.",
+  order_cancelled: "Đơn này đã huỷ. Hãy đặt lại đơn.",
 };
 
 export function payProblem(code: string | null | undefined): string | null {

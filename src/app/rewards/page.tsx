@@ -14,7 +14,7 @@ export default function RewardsPage() {
       <SessionExpiredNotice />
       <section className="flex flex-col gap-2">
         <h1 className="font-heading text-[40px] leading-none font-bold uppercase">Ưu đãi thành viên</h1>
-        <p className="max-w-2xl text-[#4a4a4a]">
+        <p className="max-w-4xl text-lg text-[#4a4a4a]">
           Đổi điểm lấy voucher. Điểm chỉ bị trừ khi bạn ký xác nhận trên thiết bị của mình, và mỗi voucher dùng được một lần.
         </p>
       </section>
@@ -22,7 +22,7 @@ export default function RewardsPage() {
       {!isSupabaseConfigured() ? (
         <ConfigNotice missing={missingServerEnv()} />
       ) : !getOctapServerEnv() ? (
-        <p className="text-sm text-muted-foreground">Cửa hàng chưa mở chương trình thành viên.</p>
+        <p className="text-base text-muted-foreground">Cửa hàng chưa mở chương trình thành viên.</p>
       ) : (
         <RewardsCatalog />
       )}

@@ -7,4 +7,5 @@ export const STATUS_LABEL: Record<OrderStatus, string> = {
   paid: "Đã thanh toán",
   payment_failed: "Thanh toán thất bại",
   refunded: "Đã hoàn tiền",
+  cancelled: "Đã huỷ",
 };
