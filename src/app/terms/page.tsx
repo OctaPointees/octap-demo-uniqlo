@@ -144,7 +144,7 @@ const SECTIONS: LegalSection[] = [
     id: "lien-he",
     title: "Liên hệ",
     paragraphs: [
-      "Nếu có câu hỏi về các điều khoản này hoặc về đơn hàng, vui lòng liên hệ bộ phận chăm sóc khách hàng của Thread & Co. qua mục Đơn hàng của tôi, hoặc email hotro@threadco.example.",
+      "Nếu có câu hỏi về các điều khoản này hoặc về đơn hàng, vui lòng liên hệ bộ phận chăm sóc khách hàng của Thread & Co. qua mục Đơn hàng của tôi, hoặc email mndkhanh@gmail.com.",
     ],
   },
 ];

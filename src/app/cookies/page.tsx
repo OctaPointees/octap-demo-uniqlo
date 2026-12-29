@@ -127,7 +127,7 @@ const SECTIONS: LegalSection[] = [
     title: "Liên hệ",
     paragraphs: [
       <>
-        Nếu có câu hỏi, vui lòng email hotro@threadco.example. Cách chúng tôi xử lý thông tin cá nhân được trình bày tại{" "}
+        Nếu có câu hỏi, vui lòng email mndkhanh@gmail.com. Cách chúng tôi xử lý thông tin cá nhân được trình bày tại{" "}
         <LegalLink href="/privacy">Chính sách bảo mật</LegalLink>.
       </>,
     ],
