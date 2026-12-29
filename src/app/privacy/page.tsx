@@ -108,7 +108,7 @@ const SECTIONS: LegalSection[] = [
     ],
     extra: (
       <p className="mt-3 leading-relaxed text-[#333]">
-        Để thực hiện các quyền này, hãy gửi email đến hotro@threadco.example. Chúng tôi trả lời trong thời hạn pháp luật
+        Để thực hiện các quyền này, hãy gửi email đến mndkhanh@gmail.com. Chúng tôi trả lời trong thời hạn pháp luật
         quy định, và có thể đề nghị bạn xác minh danh tính trước khi xử lý yêu cầu.
       </p>
     ),
@@ -132,7 +132,7 @@ const SECTIONS: LegalSection[] = [
     title: "Liên hệ",
     paragraphs: [
       <>
-        Nếu có câu hỏi về chính sách này hoặc về thông tin cá nhân của bạn, vui lòng email hotro@threadco.example. Xem
+        Nếu có câu hỏi về chính sách này hoặc về thông tin cá nhân của bạn, vui lòng email mndkhanh@gmail.com. Xem
         thêm <LegalLink href="/terms">Điều khoản sử dụng</LegalLink>.
       </>,
     ],
